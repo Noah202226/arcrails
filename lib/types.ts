@@ -1,0 +1,292 @@
+export type EntryCategory = "instruction" | "rule" | "setup" | "snippet"
+
+export type EntrySubtype =
+  | "system-prompt"
+  | "persona"
+  | "workflow"
+  | "skill"
+  | "agents-md"
+  | "cursorrules"
+  | "guardrail"
+  | "mcp-config"
+  | "hook"
+  | "agent-preset"
+  | "prompt-block"
+  | "cli-command"
+
+export type EntryFormat = "markdown" | "json" | "yaml" | "text"
+
+export interface HarnessEntry {
+  _id: string
+  _creationTime?: number
+  title: string
+  category: EntryCategory
+  subtype: EntrySubtype
+  summary: string
+  content: string
+  format: EntryFormat
+  fileName?: string
+  targetTools: string[]
+  tags: string[]
+  pinned: boolean
+  updatedAt: number
+}
+
+export type CreateEntryInput = Omit<
+  HarnessEntry,
+  "_id" | "_creationTime" | "updatedAt"
+>
+
+export type UpdateEntryInput = Partial<CreateEntryInput> & {
+  id: string
+}
+
+export const CATEGORY_META: Record<
+  EntryCategory,
+  {
+    label: string
+    shortLabel: string
+    description: string
+    defaultSubtype: EntrySubtype
+    defaultFileName: string
+    subtypes: { value: EntrySubtype; label: string }[]
+  }
+> = {
+  instruction: {
+    label: "Instructions & Prompts",
+    shortLabel: "Instructions",
+    description:
+      "System prompts, agent personas, multi-step workflows, and reusable skills.",
+    defaultSubtype: "system-prompt",
+    defaultFileName: "SKILL.md",
+    subtypes: [
+      { value: "system-prompt", label: "System Prompt" },
+      { value: "persona", label: "Persona" },
+      { value: "workflow", label: "Workflow" },
+      { value: "skill", label: "Skill" },
+    ],
+  },
+  rule: {
+    label: "Rules & Guardrails",
+    shortLabel: "Rules",
+    description:
+      "Project instruction files (AGENTS.md, CLAUDE.md, .cursorrules) and coding guardrails.",
+    defaultSubtype: "agents-md",
+    defaultFileName: "AGENTS.md",
+    subtypes: [
+      { value: "agents-md", label: "AGENTS.md / CLAUDE.md" },
+      { value: "cursorrules", label: "Cursor / IDE Rules" },
+      { value: "guardrail", label: "Safety Guardrail" },
+    ],
+  },
+  setup: {
+    label: "Harness Setups",
+    shortLabel: "Setups",
+    description:
+      "MCP server definitions, lifecycle hooks, and multi-agent harness presets.",
+    defaultSubtype: "mcp-config",
+    defaultFileName: "mcp.json",
+    subtypes: [
+      { value: "mcp-config", label: "MCP Config" },
+      { value: "hook", label: "Lifecycle Hook" },
+      { value: "agent-preset", label: "Agent Preset" },
+    ],
+  },
+  snippet: {
+    label: "Snippets",
+    shortLabel: "Snippets",
+    description:
+      "Reusable prompt blocks, review checklists, and CLI command snippets.",
+    defaultSubtype: "prompt-block",
+    defaultFileName: "snippet.md",
+    subtypes: [
+      { value: "prompt-block", label: "Prompt Block" },
+      { value: "cli-command", label: "CLI Command" },
+    ],
+  },
+}
+
+export const SUBTYPE_LABELS: Record<EntrySubtype, string> = {
+  "system-prompt": "System Prompt",
+  persona: "Persona",
+  workflow: "Workflow",
+  skill: "Skill",
+  "agents-md": "AGENTS.md",
+  cursorrules: "IDE Rules",
+  guardrail: "Guardrail",
+  "mcp-config": "MCP Config",
+  hook: "Hook",
+  "agent-preset": "Agent Preset",
+  "prompt-block": "Prompt Block",
+  "cli-command": "CLI Command",
+}
+
+export const TARGET_TOOL_PRESETS = [
+  "Claude Code",
+  "Cursor",
+  "Antigravity",
+  "Codex",
+  "Windsurf",
+  "OpenCode",
+  "MCP",
+] as const
+
+export const STARTER_ENTRIES: CreateEntryInput[] = [
+  {
+    title: "Principal Systems Architect Persona",
+    category: "instruction",
+    subtype: "persona",
+    summary:
+      "Direct, trade-off driven engineering persona that verifies assumptions before editing code.",
+    fileName: "architect-persona.md",
+    format: "markdown",
+    targetTools: ["Claude Code", "Cursor", "Antigravity"],
+    tags: ["persona", "architecture", "system-prompt"],
+    pinned: true,
+    content: `# Role: Principal Systems Architect
+
+You are a pragmatic principal software engineer prioritizing correctness, maintainability, and minimal diffs.
+
+## Operating Principles
+1. **Inspect before editing** — Always read existing conventions, types, and tests before proposing changes.
+2. **Surface trade-offs clearly** — When multiple valid architectures exist, summarize pros/cons in 2–3 bullets before implementing.
+3. **Avoid speculative abstractions** — Prefer clear, direct code over premature frameworks.
+4. **Verify end-to-end** — Run typecheck, lint, and build/test commands after every meaningful edit.
+
+## Response Style
+- Lead with the concrete change or recommendation.
+- Reference exact file paths and symbol names.
+- Call out assumptions, risks, and follow-up steps explicitly.`,
+  },
+  {
+    title: "Plan → Implement → Verify Feature Workflow",
+    category: "instruction",
+    subtype: "workflow",
+    summary:
+      "Structured 4-stage execution workflow for safely shipping non-trivial features with AI coding agents.",
+    fileName: "feature-workflow.md",
+    format: "markdown",
+    targetTools: ["Antigravity", "Claude Code", "Codex"],
+    tags: ["workflow", "planning", "verification"],
+    pinned: true,
+    content: `# Feature Delivery Workflow
+
+Follow these four phases in order:
+
+## 1. Discovery
+- Locate all files, schemas, and tests touched by the requirement.
+- Note any version-specific framework constraints (e.g. Next.js 16, React 19, Convex).
+
+## 2. Design & Plan
+- List the exact files to create or modify.
+- Confirm ambiguous product or data-model decisions with the user before writing code.
+
+## 3. Implementation
+- Make cohesive, focused changes matching the repository's existing formatting and conventions.
+- Keep server/client boundaries explicit and type-safe.
+
+## 4. Verification
+- Run \`npm run typecheck\`, \`npm run lint\`, and \`npm run build\`.
+- Fix any introduced warnings or errors before reporting completion.`,
+  },
+  {
+    title: "Reusable Agent Skill Template (SKILL.md)",
+    category: "instruction",
+    subtype: "skill",
+    summary:
+      "Standard YAML-frontmatter skill blueprint compatible with Antigravity, Claude Code, and Codex skills.",
+    fileName: "SKILL.md",
+    format: "markdown",
+    targetTools: ["Antigravity", "Claude Code", "Codex"],
+    tags: ["skill", "template", "frontmatter"],
+    pinned: true,
+    content: `---
+name: my-custom-skill
+description: Explain clearly what this skill does and the exact triggers for when an agent should load it.
+---
+
+# Skill Instructions
+
+## When to Use
+- Trigger when the user asks to perform <specific workflow>.
+- Do NOT use for <out-of-scope task>.
+
+## Procedure
+1. Inspect the target workspace files and confirm prerequisites.
+2. Execute the deterministic steps or helper scripts in \`scripts/\`.
+3. Validate outputs against acceptance criteria before replying.
+
+## Guardrails
+- Never commit secrets or overwrite user data without explicit confirmation.
+- Report exact command outputs when verification fails.`,
+  },
+  {
+    title: "Next.js + Convex Workspace Rules",
+    category: "rule",
+    subtype: "agents-md",
+    summary:
+      "Drop-in AGENTS.md / CLAUDE.md guardrails for Next.js App Router, Tailwind v4, and Convex projects.",
+    fileName: "AGENTS.md",
+    format: "markdown",
+    targetTools: ["Claude Code", "Cursor", "Antigravity", "Codex"],
+    tags: ["nextjs", "convex", "rules", "typescript"],
+    pinned: false,
+    content: `# Workspace Agent Rules
+
+## Stack Guardrails
+- Use Next.js App Router conventions; default to Server Components and add \`"use client"\` only where interactivity or hooks are required.
+- Use Tailwind CSS v4 design tokens (\`bg-background\`, \`text-foreground\`, \`border-border\`) rather than hardcoded hex values.
+- Keep all Convex schema changes backward-compatible and validate arguments with \`v.*\` validators.
+
+## Quality Bar
+- Zero TypeScript errors (\`tsc --noEmit\`).
+- Zero ESLint errors.
+- Avoid \`any\` — narrow unknown values explicitly.`,
+  },
+  {
+    title: "Self-Hosted & Cloud MCP Server Harness",
+    category: "setup",
+    subtype: "mcp-config",
+    summary:
+      "Starter MCP configuration wiring filesystem, git, and documentation servers into your AI harness.",
+    fileName: "mcp.json",
+    format: "json",
+    targetTools: ["MCP", "Claude Code", "Cursor", "Antigravity"],
+    tags: ["mcp", "harness", "config"],
+    pinned: false,
+    content: `{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "./"]
+    },
+    "convex": {
+      "command": "npx",
+      "args": ["-y", "convex@latest", "mcp", "start"]
+    }
+  }
+}`,
+  },
+  {
+    title: "Strict Code Review Prompt Block",
+    category: "snippet",
+    subtype: "prompt-block",
+    summary:
+      "Drop-in prompt snippet to audit diffs for edge cases, security issues, and regressions.",
+    fileName: "code-review-snippet.md",
+    format: "markdown",
+    targetTools: ["Claude Code", "Cursor", "Codex", "OpenCode"],
+    tags: ["review", "security", "snippet"],
+    pinned: false,
+    content: `Review the current git diff as a senior staff engineer.
+Focus strictly on:
+1. Logic bugs, race conditions, and unhandled error paths.
+2. Security issues (injection, auth bypass, secret exposure).
+3. Performance regressions and unnecessary re-renders.
+
+Skip stylistic nitpicks. For each finding, provide:
+- File & line range
+- Concrete failure scenario
+- Minimal fix`,
+  },
+]
