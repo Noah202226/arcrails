@@ -55,6 +55,8 @@ For the full executable runbook and verification helper (`scripts/verify.cmd`), 
 - **TypeScript Incremental Cache (`tsconfig.tsbuildinfo`):**
   - `"incremental": true` is intentionally enabled in `tsconfig.json` to speed up `typecheck` and `next build`.
   - `*.tsbuildinfo` is gitignored and safe to leave or delete anytime.
+- **Turbopack Dev Cache (`next.config.ts`):**
+  - `experimental.turbopackFileSystemCacheForDev` is set to `false` so restarting `npm.cmd run dev` always starts cleanly without stale SSR hydration mismatches on Windows.
 - **Windows Git HTTPS Certificate Issue (`schannel: SEC_E_UNTRUSTED_ROOT`):**
   - If `git push` hits a Windows Schannel root-trust error, ensure Git uses OpenSSL's bundled CA store:
     ```powershell

@@ -52,12 +52,14 @@ ThemeProvider (next-themes + "D" dark-mode hotkey)
 | --- | --- |
 | `app/layout.tsx` | Root shell, `Inter` & `Geist_Mono` fonts, metadata, global providers, `<Suspense>` wrappers |
 | `app/page.tsx` | Main library route rendering `<LibraryWorkspace />` inside `<Suspense>` |
+| `app/stacks/page.tsx` | Dedicated Tech Stack Builder route rendering `<StackBuilder />` |
 | `app/settings/convex/page.tsx` | Dedicated route for configuring Convex Cloud / Self-Hosted connections |
 | `app/globals.css` | Tailwind CSS v4 `mist` theme tokens and sidebar/chart CSS variables |
 | `components/app-sidebar.tsx` | Collapsible navigation with live counts, Instructions tree, and Convex status footer |
 | `components/site-header.tsx` | Path/query-driven breadcrumbs, live Convex badge, global `+ New Entry` button, `ThemeToggle` |
 | `components/library-workspace.tsx` | Search, category/subtype filters, Grid/List view toggle, readable card previews, 1-click copy, wide scrolling `Sheet` reader, single-file download, JSON export/import |
 | `components/entry-content-viewer.tsx` | YAML frontmatter parser, GFM Markdown reader (`react-markdown` + `remark-gfm`), copyable code blocks, and Readable / Raw source toggle |
+| `components/stack-builder.tsx` | Interactive Tech Stack Picker (4 layers, presets, custom items), live prompt preview (`EntryContentViewer`), 1-click Save to Library, and Saved Stack Prompts list |
 | `components/entry-dialog.tsx` | Create/edit modal for `HarnessEntry` records |
 | `components/convex-client-provider.tsx` | Dual-mode Convex client (`NEXT_PUBLIC_CONVEX_URL` + browser override + live `subscribeToConnectionState`) |
 | `components/entries-provider.tsx` | Unified `useEntries()` store switching between `ConvexBackedEntriesProvider` (with error boundary) and `LocalEntriesProvider` |
@@ -69,6 +71,7 @@ ThemeProvider (next-themes + "D" dark-mode hotkey)
 | `convex/entries.ts` | Convex queries & mutations (`list`, `create`, `update`, `togglePin`, `remove`, `seed`) |
 | `lib/convex-api.ts` | Typed `makeFunctionReference` wrappers + URL/mode detection |
 | `lib/types.ts` | Interfaces, category/subtype metadata, target tool presets, starter entries |
+| `lib/stacks.ts` | Stack layers, starter presets, prompt styles (`bootstrap`, `concise`, `agents-md`), and Markdown prompt generator |
 | `hooks/use-mobile.ts` | Responsive breakpoint hook using `React.useSyncExternalStore` |
 | `docker-compose.convex.yml` | Self-Hosted Convex backend (`:3210`, `:3211`) + dashboard (`:6791`) |
 | `.env.example` | Commented environment variable template for Convex Cloud and Self-Hosted |

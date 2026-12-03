@@ -19,6 +19,7 @@ import {
   ServerIcon,
   ShieldCheckIcon,
   SparklesIcon,
+  WandSparklesIcon,
   WrenchIcon,
 } from "lucide-react"
 
@@ -85,8 +86,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     let rule = 0
     let setup = 0
     let snippet = 0
+    let stackPrompts = 0
     for (const entry of entries) {
       if (entry.pinned) pinned++
+      if (entry.tags.includes("stack-prompt")) stackPrompts++
       if (entry.category === "instruction") instruction++
       else if (entry.category === "rule") rule++
       else if (entry.category === "setup") setup++
@@ -99,6 +102,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       rule,
       setup,
       snippet,
+      stackPrompts,
     }
   }, [entries])
 
@@ -281,6 +285,25 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 <span>Snippets</span>
               </SidebarMenuButton>
               <SidebarMenuBadge>{counts.snippet}</SidebarMenuBadge>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarGroup>
+
+        <SidebarGroup>
+          <SidebarGroupLabel>Builders</SidebarGroupLabel>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                tooltip="Tech Stack Builder"
+                isActive={pathname === "/stacks"}
+                render={<Link href="/stacks" />}
+              >
+                <WandSparklesIcon />
+                <span>Stack Builder</span>
+              </SidebarMenuButton>
+              {counts.stackPrompts > 0 && (
+                <SidebarMenuBadge>{counts.stackPrompts}</SidebarMenuBadge>
+              )}
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarGroup>

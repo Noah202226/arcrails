@@ -14,6 +14,7 @@ Use this index to see what ArcRails already supports, what is actively being bui
 | **Portable JSON Backup** | Full-library JSON export and import directly from the library toolbar alongside CLI snapshot migration | `components/library-workspace.tsx`, `context/convex-backend.md` |
 | **Modular AI Context System** | Progressive-disclosure `context/` directory routed from `AGENTS.md` (and `CLAUDE.md`) | `AGENTS.md`, `context/*` |
 | **Project-Scoped Agent Skills** | Workspace-only `arcrails-feature-workflow` (with two-tier `verify.cmd`) and `arcrails-git-push` (interactive review-and-approve Git push flow) | `.agents/skills/arcrails-feature-workflow/SKILL.md`, `.agents/skills/arcrails-feature-workflow/scripts/verify.cmd`, `.agents/skills/arcrails-git-push/SKILL.md` |
+| **Tech Stack Picker & Prompt Generator** | Dedicated `/stacks` builder across Frontend/UI, Backend/DB, Auth/Payments, and Infra/AI Harness layers with presets, custom items, live Markdown preview, and 1-click Save to Library ([spec](tech-stack-picker.md)) | `app/stacks/page.tsx`, `components/stack-builder.tsx`, `lib/stacks.ts` |
 
 ---
 
