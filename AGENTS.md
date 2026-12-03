@@ -8,30 +8,44 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-# ArcRails Agent Guide
+# ArcRails Agent Router
 
-> **Read First:** Before scanning the whole repository for setup, architecture, Convex configuration, account switching, or Cloud-to-VPS migration details, read [`docs/AI_SETUP.md`](docs/AI_SETUP.md).
+**ArcRails** is an AI Harnessing, Rules & Instructions Vault built with Next.js `16.4`, React `19.3`, TypeScript `5`, Tailwind CSS `4`, shadcn/ui (`base-maia` / `@base-ui/react`), and Convex (Cloud + Self-Hosted + Local fallback).
 
-## Project Snapshot
-- **App:** ArcRails — AI Harnessing, Rules & Instructions Vault (`system-prompt`, `persona`, `workflow`, `skill`, `AGENTS.md` rules, MCP setups, snippets).
-- **Stack:** Next.js `16.4` (App Router + Turbopack), React `19.3`, TypeScript `5`, Tailwind CSS `4`, shadcn/ui (`base-maia` on `@base-ui/react`), Convex (Cloud + Self-Hosted + Local Browser fallback).
-- **Key Paths:**
-  - Root shell & providers: `app/layout.tsx`, `components/convex-client-provider.tsx`, `components/entries-provider.tsx`
-  - Navigation & pages: `components/app-sidebar.tsx`, `components/site-header.tsx`, `components/library-workspace.tsx`, `components/convex-settings.tsx`
-  - Convex backend & types: `convex/schema.ts`, `convex/entries.ts`, `lib/convex-api.ts`, `lib/types.ts`
-  - Self-hosted Docker & env template: `docker-compose.convex.yml`, `.env.example`
+> **How to use this repo's context:** Don't scan the entire codebase first. Use the routing table below to read only the `context/` file(s) relevant to your task.
+
+## Context Routing Table
+
+| If your task involves... | Read this first |
+| --- | --- |
+| Overall structure, routes, providers, file map, or `HarnessEntry` data model | [`context/architecture.md`](context/architecture.md) |
+| UI components, layouts, shadcn/ui (`base-maia` / Base UI), forms, React 19, or Next.js 16 | [`context/ui-guidelines.md`](context/ui-guidelines.md) |
+| Convex schema, queries/mutations, Cloud/Self-Hosted setup, accounts, or Cloud-to-VPS migration | [`context/convex-backend.md`](context/convex-backend.md) |
+| Dev commands, Windows `.cmd`, Git/TLS setup, verification, or doc maintenance | [`context/workflows.md`](context/workflows.md) |
+| Scoping, tracking, or implementing new features or upcoming changes | [`context/features/INDEX.md`](context/features/INDEX.md) & [`context/features/_template.md`](context/features/_template.md) |
+| End-to-end feature delivery skill (scope → implement → verify → sync context) | [`.agents/skills/arcrails-feature-workflow/SKILL.md`](.agents/skills/arcrails-feature-workflow/SKILL.md) |
+| Guided Git commit & push workflow (inspect → approve message → build gate → push) | [`.agents/skills/arcrails-git-push/SKILL.md`](.agents/skills/arcrails-git-push/SKILL.md) |
+| Full map of this context system | [`context/README.md`](context/README.md) |
 
 ## Non-Negotiable Guardrails
 1. **Base UI (`@base-ui/react`), not Radix:** Use `render={<Element />}` instead of `asChild`. When passing a non-`<button>` (like `<Link>`) into `<Button render={...}>`, always include `nativeButton={false}`.
-2. **React 19 ESLint Rules:** Never call `setState` synchronously inside `useEffect` (use `React.useSyncExternalStore` for external stores like `localStorage`/`matchMedia`) and never read/write `ref.current` during render (reset dialog form state via a changing `key` prop).
+2. **React 19 ESLint Rules:** Never call `setState` synchronously inside `useEffect` (use `React.useSyncExternalStore` for external stores like `localStorage`/`matchMedia`) and never read/write `ref.current` during render (reset dialog state via a changing `key` prop).
 3. **Next.js 16 Suspense:** Wrap components using `useSearchParams()` in `<React.Suspense>` so static prerendering passes.
 4. **Windows Commands:** PowerShell execution policy may block `npm.ps1`/`npx.ps1`; prefer `npm.cmd`, `npx.cmd`, and `.\node_modules\.bin\shadcn.cmd`.
-5. **Secrets Hygiene:** Never commit `.env.local`, admin keys, or deployment tokens. Keep documentation placeholders generic.
+5. **Secrets Hygiene:** Never commit `.env.local`, admin keys, or deployment tokens. Keep placeholders generic.
+
+## Context Maintenance
+When shipping a new feature, route, Convex schema change, or architectural guardrail, update `context/features/INDEX.md` and the matching `context/*.md` file in the same change so context never drifts.
 
 ## Verification
-Run after meaningful code changes:
-```powershell
-npm.cmd run typecheck
-npm.cmd run lint
-npm.cmd run build
-```
+- **During development** (after meaningful code changes):
+  ```powershell
+  npm.cmd run typecheck
+  npm.cmd run lint
+  # or: .\.agents\skills\arcrails-feature-workflow\scripts\verify.cmd
+  ```
+- **Before committing & pushing to GitHub (`main`) or deploying** (`build` only — assumes dev `typecheck` + `lint` already passed):
+  ```powershell
+  npm.cmd run build
+  # or: .\.agents\skills\arcrails-feature-workflow\scripts\verify.cmd --build
+  ```

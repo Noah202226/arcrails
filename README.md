@@ -20,10 +20,15 @@ npm.cmd run dev
 - **Self-Hosted Convex (Docker / VPS):** Start `docker compose -f docker-compose.convex.yml up -d`, configure `.env.local` from [`.env.example`](.env.example), and run `npx.cmd convex dev`.
 - **In-App Switcher:** Visit `/settings/convex` to test/switch endpoints or seed starter templates.
 
-## Documentation
+## AI Rules & Context Hub
 
-- **[docs/AI_SETUP.md](docs/AI_SETUP.md)** — Full architecture map, Base UI / React 19 gotchas, Convex Cloud & Self-Hosted setup, multi-account CLI switching, and Cloud-to-VPS data migration guide.
-- **[AGENTS.md](AGENTS.md)** — Concise AI agent bootstrap guide (auto-loaded by Antigravity, Claude Code via `CLAUDE.md`, Codex, and Cursor).
+- **[AGENTS.md](AGENTS.md)** — Lightweight AI agent router & non-negotiable guardrails (auto-loaded by Antigravity, Claude Code via `CLAUDE.md`, Codex, and Cursor).
+- **[context/README.md](context/README.md)** — Modular context hub:
+  - [`context/architecture.md`](context/architecture.md) — System architecture, provider tree, domain model, and file map
+  - [`context/ui-guidelines.md`](context/ui-guidelines.md) — shadcn/ui (`base-maia` / Base UI), Tailwind v4, React 19 & Next.js 16 rules
+  - [`context/convex-backend.md`](context/convex-backend.md) — Convex Cloud & Self-Hosted setup, accounts, and Cloud-to-VPS migration
+  - [`context/workflows.md`](context/workflows.md) — Dev commands, Git conventions, and feature delivery workflow
+  - [`context/features/INDEX.md`](context/features/INDEX.md) — Shipped, In Progress, and Planned features + spec template
 
 ## Scripts
 
