@@ -60,20 +60,47 @@ function getServerRuntimeUrlSnapshot(): string {
   return ""
 }
 
-function readClientStatus(
-  client: ConvexReactClient | null
-): { status: ConvexConnectionStatus; retries: number } {
+const clientCache = new Map<string, ConvexReactClient>()
+
+function getOrCreateConvexClient(
+  url: string,
+  mode: ConvexMode
+): ConvexReactClient {
+  const key = `${mode}|${url}`
+  const existing = clientCache.get(key)
+  if (existing) {
+    return existing
+  }
+  const created = new ConvexReactClient(url, {
+    skipConvexDeploymentUrlCheck: mode === "self-hosted",
+  })
+  clientCache.set(key, created)
+  return created
+}
+
+function formatConnectionSnapshot(client: ConvexReactClient | null): string {
   if (!client) {
-    return { status: "local", retries: 0 }
+    return "local:0"
   }
   const state = client.connectionState()
   if (state.isWebSocketConnected) {
-    return { status: "connected", retries: state.connectionRetries }
+    return `connected:${state.connectionRetries}`
   }
   if (state.connectionRetries > 0) {
-    return { status: "unreachable", retries: state.connectionRetries }
+    return `unreachable:${state.connectionRetries}`
   }
-  return { status: "connecting", retries: 0 }
+  return "connecting:0"
+}
+
+function parseConnectionSnapshot(snapshot: string): {
+  status: ConvexConnectionStatus
+  retries: number
+} {
+  const [status, retriesStr] = snapshot.split(":")
+  return {
+    status: (status as ConvexConnectionStatus) || "local",
+    retries: Number(retriesStr) || 0,
+  }
 }
 
 export function ConvexClientProvider({
@@ -103,49 +130,41 @@ export function ConvexClientProvider({
     if (!activeUrl) {
       return null
     }
-    return new ConvexReactClient(activeUrl, {
-      skipConvexDeploymentUrlCheck: mode === "self-hosted",
-    })
+    return getOrCreateConvexClient(activeUrl, mode)
   }, [activeUrl, mode])
 
-  const [connInfo, setConnInfo] = React.useState<{
-    url: string
-    status: ConvexConnectionStatus
-    retries: number
-  }>({
-    url: "",
-    status: "local",
-    retries: 0,
-  })
-
-  React.useEffect(() => {
-    if (!client) {
-      return
-    }
-    const unsubscribe = client.subscribeToConnectionState((state) => {
-      const nextStatus: ConvexConnectionStatus = state.isWebSocketConnected
-        ? "connected"
-        : state.connectionRetries > 0
-          ? "unreachable"
-          : "connecting"
-      setConnInfo({
-        url: activeUrl,
-        status: nextStatus,
-        retries: state.connectionRetries,
+  const subscribeConnection = React.useCallback(
+    (onStoreChange: () => void) => {
+      if (!client) {
+        return () => {}
+      }
+      return client.subscribeToConnectionState(() => {
+        onStoreChange()
       })
-    })
-    return () => {
-      unsubscribe()
-      void client.close()
-    }
-  }, [client, activeUrl])
+    },
+    [client]
+  )
 
-  const liveInfo =
-    !client
-      ? { status: "local" as const, retries: 0 }
-      : connInfo.url === activeUrl
-        ? { status: connInfo.status, retries: connInfo.retries }
-        : readClientStatus(client)
+  const getConnectionSnapshot = React.useCallback(
+    () => formatConnectionSnapshot(client),
+    [client]
+  )
+
+  const getServerConnectionSnapshot = React.useCallback(
+    () => (client ? "connecting:0" : "local:0"),
+    [client]
+  )
+
+  const connectionSnapshot = React.useSyncExternalStore(
+    subscribeConnection,
+    getConnectionSnapshot,
+    getServerConnectionSnapshot
+  )
+
+  const liveInfo = React.useMemo(
+    () => parseConnectionSnapshot(connectionSnapshot),
+    [connectionSnapshot]
+  )
 
   const setRuntimeUrl = React.useCallback((url: string) => {
     const trimmed = url.trim().replace(/\/+$/, "")

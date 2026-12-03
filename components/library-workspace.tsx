@@ -4,12 +4,14 @@ import * as React from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import {
+  BookOpenIcon,
   CheckIcon,
   CopyIcon,
   DatabaseIcon,
   DownloadIcon,
-  EyeIcon,
   FileCode2Icon,
+  LayoutGridIcon,
+  ListIcon,
   PencilIcon,
   PinIcon,
   PlusIcon,
@@ -22,6 +24,10 @@ import { toast } from "sonner"
 
 import { useConvexConnection } from "@/components/convex-client-provider"
 import { useEntries } from "@/components/entries-provider"
+import {
+  EntryContentViewer,
+  getReadableExcerpt,
+} from "@/components/entry-content-viewer"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -34,7 +40,6 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
-import { ScrollArea } from "@/components/ui/scroll-area"
 import { Separator } from "@/components/ui/separator"
 import {
   Sheet,
@@ -53,6 +58,8 @@ import {
   type EntrySubtype,
   type HarnessEntry,
 } from "@/lib/types"
+
+type ViewMode = "grid" | "list"
 
 function downloadTextFile(filename: string, content: string) {
   const blob = new Blob([content], { type: "text/plain;charset=utf-8" })
@@ -83,6 +90,10 @@ function getDownloadFilename(entry: HarnessEntry): string {
   return `${slug || "entry"}.${ext}`
 }
 
+function countLines(text: string): number {
+  return text.split(/\r?\n/).length
+}
+
 export function LibraryWorkspace() {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -104,6 +115,7 @@ export function LibraryWorkspace() {
   const pinnedOnly = searchParams.get("pinned") === "1"
 
   const [query, setQuery] = React.useState("")
+  const [viewMode, setViewMode] = React.useState<ViewMode>("grid")
   const [copiedId, setCopiedId] = React.useState<string | null>(null)
   const [selectedEntryId, setSelectedEntryId] = React.useState<string | null>(
     null
@@ -332,57 +344,89 @@ export function LibraryWorkspace() {
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
-          {activeCategory === "instruction" ? (
-            <>
-              <Button
-                size="xs"
-                variant={!activeSubtype ? "default" : "outline"}
-                onClick={() => router.push("/?category=instruction")}
-              >
-                All
-              </Button>
-              {CATEGORY_META.instruction.subtypes.map((sub) => (
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {activeCategory === "instruction" ? (
+              <>
                 <Button
-                  key={sub.value}
                   size="xs"
-                  variant={activeSubtype === sub.value ? "default" : "outline"}
-                  onClick={() =>
-                    router.push(
-                      `/?category=instruction&subtype=${sub.value}`
-                    )
-                  }
+                  variant={!activeSubtype ? "default" : "outline"}
+                  onClick={() => router.push("/?category=instruction")}
                 >
-                  {sub.label}
+                  All
                 </Button>
-              ))}
-            </>
-          ) : (
-            <>
-              <Button
-                size="xs"
-                variant={!activeCategory && !pinnedOnly ? "default" : "outline"}
-                onClick={() => router.push("/")}
-              >
-                All
-              </Button>
-              {(Object.keys(CATEGORY_META) as EntryCategory[]).map((cat) => (
+                {CATEGORY_META.instruction.subtypes.map((sub) => (
+                  <Button
+                    key={sub.value}
+                    size="xs"
+                    variant={activeSubtype === sub.value ? "default" : "outline"}
+                    onClick={() =>
+                      router.push(
+                        `/?category=instruction&subtype=${sub.value}`
+                      )
+                    }
+                  >
+                    {sub.label}
+                  </Button>
+                ))}
+              </>
+            ) : (
+              <>
                 <Button
-                  key={cat}
                   size="xs"
-                  variant={activeCategory === cat ? "default" : "outline"}
-                  onClick={() => router.push(`/?category=${cat}`)}
+                  variant={!activeCategory && !pinnedOnly ? "default" : "outline"}
+                  onClick={() => router.push("/")}
                 >
-                  {CATEGORY_META[cat].shortLabel}
+                  All
                 </Button>
-              ))}
-            </>
-          )}
+                {(Object.keys(CATEGORY_META) as EntryCategory[]).map((cat) => (
+                  <Button
+                    key={cat}
+                    size="xs"
+                    variant={activeCategory === cat ? "default" : "outline"}
+                    onClick={() => router.push(`/?category=${cat}`)}
+                  >
+                    {CATEGORY_META[cat].shortLabel}
+                  </Button>
+                ))}
+              </>
+            )}
+          </div>
+
+          <Separator
+            orientation="vertical"
+            className="hidden data-vertical:h-5 data-vertical:self-center sm:block"
+          />
+
+          <div
+            className="inline-flex items-center rounded-full border border-border bg-muted/40 p-0.5"
+            role="group"
+            aria-label="Library view mode"
+          >
+            <Button
+              size="icon-xs"
+              variant={viewMode === "grid" ? "secondary" : "ghost"}
+              aria-label="Card grid view"
+              aria-pressed={viewMode === "grid"}
+              onClick={() => setViewMode("grid")}
+            >
+              <LayoutGridIcon />
+            </Button>
+            <Button
+              size="icon-xs"
+              variant={viewMode === "list" ? "secondary" : "ghost"}
+              aria-label="Readable list view"
+              aria-pressed={viewMode === "list"}
+              onClick={() => setViewMode("list")}
+            >
+              <ListIcon />
+            </Button>
+          </div>
         </div>
       </div>
 
       {isLoading ? (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
           {Array.from({ length: 6 }).map((_, index) => (
             <Card key={index} size="sm">
               <CardHeader>
@@ -391,7 +435,7 @@ export function LibraryWorkspace() {
                 <Skeleton className="h-4 w-full" />
               </CardHeader>
               <CardContent>
-                <Skeleton className="h-24 w-full rounded-xl" />
+                <Skeleton className="h-28 w-full rounded-xl" />
               </CardContent>
             </Card>
           ))}
@@ -433,9 +477,18 @@ export function LibraryWorkspace() {
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div
+          className={
+            viewMode === "grid"
+              ? "grid gap-4 md:grid-cols-2 2xl:grid-cols-3"
+              : "flex flex-col gap-4"
+          }
+        >
           {filteredEntries.map((entry) => {
             const isCopied = copiedId === entry._id
+            const excerpt = getReadableExcerpt(entry.content, entry.format)
+            const lines = countLines(entry.content)
+
             return (
               <Card
                 key={entry._id}
@@ -448,11 +501,17 @@ export function LibraryWorkspace() {
                       {SUBTYPE_LABELS[entry.subtype] ?? entry.subtype}
                     </Badge>
                     {entry.fileName && (
-                      <Badge variant="outline" className="font-mono text-[11px]">
+                      <Badge
+                        variant="outline"
+                        className="font-mono text-[11px]"
+                      >
                         <FileCode2Icon className="size-3" />
                         {entry.fileName}
                       </Badge>
                     )}
+                    <span className="text-[11px] text-muted-foreground">
+                      {lines} lines
+                    </span>
                   </div>
                   <CardAction>
                     <Button
@@ -470,22 +529,54 @@ export function LibraryWorkspace() {
                       />
                     </Button>
                   </CardAction>
-                  <CardTitle className="line-clamp-1 pt-1">
-                    {entry.title}
+                  <CardTitle className="pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedEntryId(entry._id)}
+                      className="line-clamp-1 text-left transition-colors hover:text-primary focus-visible:underline focus-visible:outline-none"
+                    >
+                      {entry.title}
+                    </button>
                   </CardTitle>
-                  <CardDescription className="line-clamp-2 text-xs">
+                  <CardDescription
+                    className={
+                      viewMode === "list"
+                        ? "text-sm leading-relaxed"
+                        : "line-clamp-2 text-xs leading-relaxed"
+                    }
+                  >
                     {entry.summary}
                   </CardDescription>
                 </CardHeader>
 
                 <CardContent className="space-y-3">
-                  <pre className="line-clamp-5 overflow-hidden rounded-xl border bg-muted/40 p-3 font-mono text-[11px] leading-relaxed whitespace-pre-wrap text-muted-foreground">
-                    {entry.content}
-                  </pre>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedEntryId(entry._id)}
+                    className="group relative block w-full overflow-hidden rounded-xl border border-border/80 bg-muted/35 p-3.5 text-left transition-colors hover:border-primary/40 hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  >
+                    <pre
+                      className={
+                        viewMode === "list"
+                          ? "line-clamp-8 font-mono text-xs leading-6 whitespace-pre-wrap text-foreground/85"
+                          : "line-clamp-6 font-mono text-xs leading-6 whitespace-pre-wrap text-foreground/85"
+                      }
+                    >
+                      {excerpt}
+                    </pre>
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-end bg-gradient-to-t from-card/95 via-card/70 to-transparent px-3 pt-6 pb-2">
+                      <span className="text-[11px] font-medium text-primary opacity-80 transition-opacity group-hover:opacity-100">
+                        Click to read full instructions →
+                      </span>
+                    </div>
+                  </button>
 
                   {(entry.targetTools.length > 0 || entry.tags.length > 0) && (
                     <div className="flex flex-wrap gap-1">
-                      {entry.targetTools.slice(0, 3).map((tool) => (
+                      {(viewMode === "list"
+                        ? entry.targetTools
+                        : entry.targetTools.slice(0, 4)
+                      ).map((tool) => (
                         <Badge
                           key={tool}
                           variant="outline"
@@ -494,7 +585,10 @@ export function LibraryWorkspace() {
                           {tool}
                         </Badge>
                       ))}
-                      {entry.tags.slice(0, 3).map((tag) => (
+                      {(viewMode === "list"
+                        ? entry.tags
+                        : entry.tags.slice(0, 4)
+                      ).map((tag) => (
                         <Badge
                           key={tag}
                           variant="ghost"
@@ -508,7 +602,7 @@ export function LibraryWorkspace() {
                 </CardContent>
 
                 <CardFooter className="justify-between gap-2 border-t">
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-1.5">
                     <Button
                       size="xs"
                       variant="secondary"
@@ -523,11 +617,11 @@ export function LibraryWorkspace() {
                     </Button>
                     <Button
                       size="xs"
-                      variant="ghost"
+                      variant="outline"
                       onClick={() => setSelectedEntryId(entry._id)}
                     >
-                      <EyeIcon data-icon="inline-start" />
-                      Inspect
+                      <BookOpenIcon data-icon="inline-start" />
+                      Read
                     </Button>
                   </div>
                   <div className="flex items-center gap-1">
@@ -569,10 +663,13 @@ export function LibraryWorkspace() {
           if (!open) setSelectedEntryId(null)
         }}
       >
-        <SheetContent side="right" className="w-full sm:max-w-2xl">
+        <SheetContent
+          side="right"
+          className="h-dvh w-full overflow-hidden sm:w-[90vw] data-[side=right]:sm:max-w-3xl"
+        >
           {selectedEntry && (
             <>
-              <SheetHeader className="border-b">
+              <SheetHeader className="shrink-0 border-b">
                 <div className="flex flex-wrap items-center gap-1.5 pr-8">
                   <Badge variant="secondary">
                     {CATEGORY_META[selectedEntry.category].shortLabel}
@@ -583,62 +680,67 @@ export function LibraryWorkspace() {
                   </Badge>
                   {selectedEntry.fileName && (
                     <Badge variant="outline" className="font-mono text-[11px]">
+                      <FileCode2Icon className="size-3" />
                       {selectedEntry.fileName}
                     </Badge>
                   )}
                 </div>
-                <SheetTitle className="pt-1 text-lg">
+                <SheetTitle className="pt-1 text-xl">
                   {selectedEntry.title}
                 </SheetTitle>
-                <SheetDescription>{selectedEntry.summary}</SheetDescription>
+                <SheetDescription className="text-sm leading-relaxed">
+                  {selectedEntry.summary}
+                </SheetDescription>
               </SheetHeader>
 
-              <ScrollArea className="flex-1 px-6 py-4">
-                <div className="space-y-4">
-                  {selectedEntry.targetTools.length > 0 && (
-                    <div className="space-y-1.5">
-                      <p className="text-xs font-medium text-muted-foreground">
-                        Target AI Tools
-                      </p>
-                      <div className="flex flex-wrap gap-1.5">
-                        {selectedEntry.targetTools.map((tool) => (
-                          <Badge key={tool} variant="outline">
-                            {tool}
-                          </Badge>
-                        ))}
-                      </div>
-                    </div>
-                  )}
+              <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
+                <div className="space-y-5">
+                  {(selectedEntry.targetTools.length > 0 ||
+                    selectedEntry.tags.length > 0) && (
+                    <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+                      {selectedEntry.targetTools.length > 0 && (
+                        <div className="space-y-1.5">
+                          <p className="text-xs font-medium text-muted-foreground">
+                            Target AI Tools
+                          </p>
+                          <div className="flex flex-wrap gap-1.5">
+                            {selectedEntry.targetTools.map((tool) => (
+                              <Badge key={tool} variant="outline">
+                                {tool}
+                              </Badge>
+                            ))}
+                          </div>
+                        </div>
+                      )}
 
-                  {selectedEntry.tags.length > 0 && (
-                    <div className="space-y-1.5">
-                      <p className="text-xs font-medium text-muted-foreground">
-                        Tags
-                      </p>
-                      <div className="flex flex-wrap gap-1.5">
-                        {selectedEntry.tags.map((tag) => (
-                          <Badge key={tag} variant="secondary">
-                            #{tag}
-                          </Badge>
-                        ))}
-                      </div>
+                      {selectedEntry.tags.length > 0 && (
+                        <div className="space-y-1.5">
+                          <p className="text-xs font-medium text-muted-foreground">
+                            Tags
+                          </p>
+                          <div className="flex flex-wrap gap-1.5">
+                            {selectedEntry.tags.map((tag) => (
+                              <Badge key={tag} variant="secondary">
+                                #{tag}
+                              </Badge>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                     </div>
                   )}
 
                   <Separator />
 
-                  <div className="space-y-1.5">
-                    <p className="text-xs font-medium text-muted-foreground">
-                      Content ({selectedEntry.format})
-                    </p>
-                    <pre className="overflow-x-auto rounded-xl border bg-muted/40 p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap">
-                      {selectedEntry.content}
-                    </pre>
-                  </div>
+                  <EntryContentViewer
+                    key={selectedEntry._id}
+                    content={selectedEntry.content}
+                    format={selectedEntry.format}
+                  />
                 </div>
-              </ScrollArea>
+              </div>
 
-              <SheetFooter className="flex-row flex-wrap items-center justify-between gap-2 border-t">
+              <SheetFooter className="shrink-0 flex-row flex-wrap items-center justify-between gap-2 border-t">
                 <div className="flex flex-wrap items-center gap-2">
                   <Button
                     size="sm"

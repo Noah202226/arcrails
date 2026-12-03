@@ -56,7 +56,8 @@ ThemeProvider (next-themes + "D" dark-mode hotkey)
 | `app/globals.css` | Tailwind CSS v4 `mist` theme tokens and sidebar/chart CSS variables |
 | `components/app-sidebar.tsx` | Collapsible navigation with live counts, Instructions tree, and Convex status footer |
 | `components/site-header.tsx` | Path/query-driven breadcrumbs, live Convex badge, global `+ New Entry` button, `ThemeToggle` |
-| `components/library-workspace.tsx` | Search, category/subtype filters, card grid, 1-click copy, slide-over `Sheet` inspector, single-file download, JSON export/import |
+| `components/library-workspace.tsx` | Search, category/subtype filters, Grid/List view toggle, readable card previews, 1-click copy, wide scrolling `Sheet` reader, single-file download, JSON export/import |
+| `components/entry-content-viewer.tsx` | YAML frontmatter parser, GFM Markdown reader (`react-markdown` + `remark-gfm`), copyable code blocks, and Readable / Raw source toggle |
 | `components/entry-dialog.tsx` | Create/edit modal for `HarnessEntry` records |
 | `components/convex-client-provider.tsx` | Dual-mode Convex client (`NEXT_PUBLIC_CONVEX_URL` + browser override + live `subscribeToConnectionState`) |
 | `components/entries-provider.tsx` | Unified `useEntries()` store switching between `ConvexBackedEntriesProvider` (with error boundary) and `LocalEntriesProvider` |
