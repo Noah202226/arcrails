@@ -30,7 +30,10 @@ interface EntriesContextValue {
   seedStarters: () => Promise<void>
   importEntries: (items: CreateEntryInput[]) => Promise<void>
   openCreateDialog: (options?: CreateDialogOptions) => void
-  openEditDialog: (entry: HarnessEntry) => void
+  openEditDialog: (
+    entry: HarnessEntry,
+    initialTab?: "details" | "visual"
+  ) => void
 }
 
 const EntriesContext = React.createContext<EntriesContextValue | null>(null)
@@ -82,20 +85,28 @@ function EntriesShell({
   const [createOptions, setCreateOptions] = React.useState<CreateDialogOptions>(
     {}
   )
+  const [initialTab, setInitialTab] = React.useState<"details" | "visual">(
+    "details"
+  )
 
   const openCreateDialog = React.useCallback((options?: CreateDialogOptions) => {
     setEditingEntry(null)
     setCreateOptions(options ?? {})
+    setInitialTab("details")
     setDialogSession((n) => n + 1)
     setDialogOpen(true)
   }, [])
 
-  const openEditDialog = React.useCallback((entry: HarnessEntry) => {
-    setEditingEntry(entry)
-    setCreateOptions({})
-    setDialogSession((n) => n + 1)
-    setDialogOpen(true)
-  }, [])
+  const openEditDialog = React.useCallback(
+    (entry: HarnessEntry, tab: "details" | "visual" = "details") => {
+      setEditingEntry(entry)
+      setCreateOptions({})
+      setInitialTab(tab)
+      setDialogSession((n) => n + 1)
+      setDialogOpen(true)
+    },
+    []
+  )
 
   const handleSave = React.useCallback(
     async (data: CreateEntryInput, existingId?: string) => {
@@ -126,6 +137,7 @@ function EntriesShell({
         onOpenChange={setDialogOpen}
         initialEntry={editingEntry}
         createOptions={createOptions}
+        initialTab={initialTab}
         onSave={handleSave}
       />
     </EntriesContext.Provider>

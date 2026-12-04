@@ -26,6 +26,10 @@ Defined in `lib/types.ts` and persisted in Convex's `entries` table (`convex/sch
 | `targetTools` | `string[]` | Target tools (e.g. `Claude Code`, `Cursor`, `Antigravity`, `Codex`, `Windsurf`, `OpenCode`, `MCP`) |
 | `tags` | `string[]` | Freeform search tags |
 | `pinned` | `boolean` | Surfaces entry in Pinned view (`/?pinned=1`) and top of library |
+| `beforeSetup` | `string?` | Optional Markdown explaining project state/pain points before applying this entry |
+| `afterSetup` | `string?` | Optional Markdown explaining files/outcomes after applying this entry |
+| `flowchartSteps` | `FlowchartStep[]?` | Optional structured flowchart nodes (`title`, `detail?`, `phase?`) rendered in the Visual Guide |
+| `flowchartMermaid` | `string?` | Optional custom Mermaid flowchart code rendered in the Visual Guide |
 | `updatedAt` | `number` | Epoch ms timestamp |
 
 ---

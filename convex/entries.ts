@@ -15,6 +15,19 @@ const formatValidator = v.union(
   v.literal("text")
 )
 
+const flowchartStepValidator = v.object({
+  title: v.string(),
+  detail: v.optional(v.string()),
+  phase: v.optional(
+    v.union(
+      v.literal("input"),
+      v.literal("action"),
+      v.literal("check"),
+      v.literal("output")
+    )
+  ),
+})
+
 const entryInputValidator = {
   title: v.string(),
   category: categoryValidator,
@@ -26,6 +39,10 @@ const entryInputValidator = {
   targetTools: v.array(v.string()),
   tags: v.array(v.string()),
   pinned: v.boolean(),
+  beforeSetup: v.optional(v.string()),
+  afterSetup: v.optional(v.string()),
+  flowchartSteps: v.optional(v.array(flowchartStepValidator)),
+  flowchartMermaid: v.optional(v.string()),
 }
 
 export const list = queryGeneric({
@@ -74,6 +91,10 @@ export const update = mutationGeneric({
     targetTools: v.optional(v.array(v.string())),
     tags: v.optional(v.array(v.string())),
     pinned: v.optional(v.boolean()),
+    beforeSetup: v.optional(v.string()),
+    afterSetup: v.optional(v.string()),
+    flowchartSteps: v.optional(v.array(flowchartStepValidator)),
+    flowchartMermaid: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const { id, ...patch } = args

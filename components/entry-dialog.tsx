@@ -2,17 +2,26 @@
 
 import * as React from "react"
 import {
+  ArrowDownIcon,
+  ArrowUpIcon,
   BotIcon,
   Code2Icon,
   FileCode2Icon,
+  FileTextIcon,
   GitBranchIcon,
   LayersIcon,
+  PlusIcon,
   ShieldCheckIcon,
   SparklesIcon,
+  Trash2Icon,
   WrenchIcon,
 } from "lucide-react"
 import { toast } from "sonner"
 
+import {
+  FLOWCHART_PHASE_META,
+  inferFlowchartStepsFromMarkdown,
+} from "@/components/entry-visual-guide"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -33,6 +42,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import {
   CATEGORY_META,
@@ -41,6 +51,8 @@ import {
   type EntryCategory,
   type EntryFormat,
   type EntrySubtype,
+  type FlowchartPhase,
+  type FlowchartStep,
   type HarnessEntry,
 } from "@/lib/types"
 
@@ -57,11 +69,19 @@ interface EntryDialogProps {
   onOpenChange: (open: boolean) => void
   initialEntry?: HarnessEntry | null
   createOptions?: CreateDialogOptions
+  initialTab?: "details" | "visual"
   onSave: (
     data: CreateEntryInput,
     existingId?: string
   ) => Promise<void> | void
 }
+
+const FLOWCHART_PHASE_OPTIONS: { value: FlowchartPhase; label: string }[] = [
+  { value: "input", label: FLOWCHART_PHASE_META.input.label },
+  { value: "action", label: FLOWCHART_PHASE_META.action.label },
+  { value: "check", label: FLOWCHART_PHASE_META.check.label },
+  { value: "output", label: FLOWCHART_PHASE_META.output.label },
+]
 
 const FORMAT_OPTIONS: { value: EntryFormat; label: string }[] = [
   { value: "markdown", label: "Markdown (.md)" },
@@ -248,6 +268,7 @@ export function EntryDialog({
   onOpenChange,
   initialEntry,
   createOptions,
+  initialTab = "details",
   onSave,
 }: EntryDialogProps) {
   const isEditing = Boolean(initialEntry)
@@ -289,6 +310,19 @@ export function EntryDialog({
   const [pinned, setPinned] = React.useState(
     initialEntry?.pinned ?? Boolean(createOptions?.defaultPinned)
   )
+  const [beforeSetup, setBeforeSetup] = React.useState(
+    initialEntry?.beforeSetup ?? ""
+  )
+  const [afterSetup, setAfterSetup] = React.useState(
+    initialEntry?.afterSetup ?? ""
+  )
+  const [flowchartSteps, setFlowchartSteps] = React.useState<FlowchartStep[]>(
+    initialEntry?.flowchartSteps ?? []
+  )
+  const [flowchartMermaid, setFlowchartMermaid] = React.useState(
+    initialEntry?.flowchartMermaid ?? ""
+  )
+  const [activeTab, setActiveTab] = React.useState<string>(initialTab)
   const [saving, setSaving] = React.useState(false)
 
   const activeSpec = getActiveSpec(
@@ -326,10 +360,60 @@ export function EntryDialog({
     )
   }
 
+  const addFlowchartStep = () => {
+    setFlowchartSteps((prev) => [
+      ...prev,
+      {
+        title: "",
+        detail: "",
+        phase: prev.length === 0 ? "input" : "action",
+      },
+    ])
+  }
+
+  const updateFlowchartStep = (
+    index: number,
+    patch: Partial<FlowchartStep>
+  ) => {
+    setFlowchartSteps((prev) =>
+      prev.map((step, i) => (i === index ? { ...step, ...patch } : step))
+    )
+  }
+
+  const removeFlowchartStep = (index: number) => {
+    setFlowchartSteps((prev) => prev.filter((_, i) => i !== index))
+  }
+
+  const moveFlowchartStep = (index: number, direction: -1 | 1) => {
+    setFlowchartSteps((prev) => {
+      const target = index + direction
+      if (target < 0 || target >= prev.length) return prev
+      const copy = [...prev]
+      const [item] = copy.splice(index, 1)
+      copy.splice(target, 0, item)
+      return copy
+    })
+  }
+
+  const handleAutoGenerateSteps = () => {
+    if (!content.trim()) {
+      toast.info("Add Markdown content with ## headings first")
+      return
+    }
+    const inferred = inferFlowchartStepsFromMarkdown(content)
+    if (inferred.length === 0) {
+      toast.info("No ## headings found in Content to generate steps from")
+      return
+    }
+    setFlowchartSteps(inferred)
+    toast.success(`Generated ${inferred.length} flowchart steps from Content`)
+  }
+
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
     if (!title.trim() || !content.trim()) {
       toast.error("Title and content are required")
+      setActiveTab("details")
       return
     }
 
@@ -337,6 +421,14 @@ export function EntryDialog({
       .split(",")
       .map((tag) => tag.trim().toLowerCase())
       .filter(Boolean)
+
+    const cleanedSteps: FlowchartStep[] = flowchartSteps
+      .map((step) => ({
+        title: step.title.trim(),
+        detail: step.detail?.trim() || undefined,
+        phase: step.phase ?? "action",
+      }))
+      .filter((step) => step.title.length > 0)
 
     const payload: CreateEntryInput = {
       title: title.trim(),
@@ -351,6 +443,10 @@ export function EntryDialog({
       targetTools,
       tags,
       pinned,
+      beforeSetup: beforeSetup.trim() || undefined,
+      afterSetup: afterSetup.trim() || undefined,
+      flowchartSteps: cleanedSteps.length > 0 ? cleanedSteps : undefined,
+      flowchartMermaid: flowchartMermaid.trim() || undefined,
     }
 
     try {
@@ -376,9 +472,15 @@ export function EntryDialog({
     SUBTYPE_SPECS[subtype]?.starterTemplate ||
     CATEGORY_SPECS[category].starterTemplate
 
+  const visualGuideItemCount =
+    (beforeSetup.trim() ? 1 : 0) +
+    (afterSetup.trim() ? 1 : 0) +
+    (flowchartSteps.some((s) => s.title.trim()) ? 1 : 0) +
+    (flowchartMermaid.trim() ? 1 : 0)
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[90vh] w-[95vw] max-w-[95vw] flex-col gap-0 overflow-hidden rounded-2xl p-0 sm:max-w-3xl">
+      <DialogContent className="flex max-h-[92vh] w-[96vw] max-w-[96vw] flex-col gap-0 overflow-hidden rounded-2xl p-0 sm:max-w-4xl">
         <DialogHeader className="shrink-0 border-b px-6 py-4 pr-12">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant={lockCategory || lockSubtype ? "default" : "secondary"}>
@@ -398,7 +500,7 @@ export function EntryDialog({
           </DialogTitle>
           <DialogDescription>
             {isEditing
-              ? "Update this entry's details, metadata, or content."
+              ? "Update this entry's details, content, or Before/After visual guide."
               : activeSpec.modalDescription}
           </DialogDescription>
         </DialogHeader>
@@ -406,8 +508,35 @@ export function EntryDialog({
         <form
           id="entry-dialog-form"
           onSubmit={handleSubmit}
-          className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-5"
+          className="flex min-h-0 flex-1 flex-col overflow-hidden"
         >
+          <Tabs
+            value={activeTab}
+            onValueChange={setActiveTab}
+            className="flex min-h-0 flex-1 flex-col gap-0 overflow-hidden"
+          >
+            <div className="shrink-0 border-b bg-muted/20 px-6 py-2.5">
+              <TabsList>
+                <TabsTrigger value="details">
+                  <FileTextIcon />
+                  Details &amp; Content
+                </TabsTrigger>
+                <TabsTrigger value="visual">
+                  <GitBranchIcon />
+                  Visual Guide (Before / After &amp; Flowchart)
+                  {visualGuideItemCount > 0 && (
+                    <Badge variant="secondary" className="ml-1 px-1.5 text-[10px]">
+                      {visualGuideItemCount}
+                    </Badge>
+                  )}
+                </TabsTrigger>
+              </TabsList>
+            </div>
+
+            <TabsContent
+              value="details"
+              className="mt-0 min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-5"
+            >
           <div className="grid gap-2">
             <Label htmlFor="entry-title">Title</Label>
             <Input
@@ -617,6 +746,233 @@ export function EntryDialog({
               onCheckedChange={setPinned}
             />
           </div>
+            </TabsContent>
+
+            <TabsContent
+              value="visual"
+              className="mt-0 min-h-0 flex-1 space-y-6 overflow-y-auto px-6 py-5"
+            >
+              {/* Before & After Setup */}
+              <div className="space-y-3">
+                <div>
+                  <h3 className="text-sm font-semibold text-foreground">
+                    Before &amp; After Setup
+                  </h3>
+                  <p className="text-xs text-muted-foreground">
+                    Explain what a project looks like before and after applying this entry. Markdown bullets and directory trees are supported.
+                  </p>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="grid gap-2">
+                    <Label
+                      htmlFor="entry-before-setup"
+                      className="text-amber-700 dark:text-amber-300"
+                    >
+                      Before Setup{" "}
+                      <span className="font-normal text-muted-foreground">
+                        (optional)
+                      </span>
+                    </Label>
+                    <Textarea
+                      id="entry-before-setup"
+                      rows={6}
+                      placeholder={"- Pain point or missing structure before setup...\n- e.g. No AGENTS.md or context tracking"}
+                      value={beforeSetup}
+                      onChange={(e) => setBeforeSetup(e.target.value)}
+                      className="font-mono text-xs leading-relaxed"
+                    />
+                  </div>
+
+                  <div className="grid gap-2">
+                    <Label
+                      htmlFor="entry-after-setup"
+                      className="text-emerald-700 dark:text-emerald-300"
+                    >
+                      After Setup{" "}
+                      <span className="font-normal text-muted-foreground">
+                        (optional)
+                      </span>
+                    </Label>
+                    <Textarea
+                      id="entry-after-setup"
+                      rows={6}
+                      placeholder={"- Clear files, rules, or outcomes after setup...\n- e.g. context/ hub + resumable current-feature.md"}
+                      value={afterSetup}
+                      onChange={(e) => setAfterSetup(e.target.value)}
+                      className="font-mono text-xs leading-relaxed"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Project Impact Flowchart Builder */}
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-sm font-semibold text-foreground">
+                      Project Impact Flowchart Steps
+                    </h3>
+                    <p className="text-xs text-muted-foreground">
+                      Define the step-by-step flow illustrated in the Visual Guide tab. Leave empty to auto-infer from Markdown ## headings.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <Button
+                      type="button"
+                      size="xs"
+                      variant="outline"
+                      onClick={handleAutoGenerateSteps}
+                    >
+                      <SparklesIcon data-icon="inline-start" />
+                      Auto-generate from Content
+                    </Button>
+                    <Button
+                      type="button"
+                      size="xs"
+                      variant="secondary"
+                      onClick={addFlowchartStep}
+                    >
+                      <PlusIcon data-icon="inline-start" />
+                      Add Step
+                    </Button>
+                  </div>
+                </div>
+
+                {flowchartSteps.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-border bg-muted/20 p-4 text-center text-xs text-muted-foreground">
+                    No custom steps yet. Click{" "}
+                    <span className="font-medium text-foreground">
+                      Auto-generate from Content
+                    </span>{" "}
+                    or{" "}
+                    <span className="font-medium text-foreground">
+                      Add Step
+                    </span>{" "}
+                    to build a custom visual flowchart.
+                  </div>
+                ) : (
+                  <div className="space-y-2.5">
+                    {flowchartSteps.map((step, index) => {
+                      const phase: FlowchartPhase = step.phase ?? "action"
+                      const phaseLabel =
+                        FLOWCHART_PHASE_OPTIONS.find((p) => p.value === phase)
+                          ?.label ?? phase
+
+                      return (
+                        <div
+                          key={index}
+                          className="rounded-xl border border-border bg-card/70 p-3 space-y-2.5"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="font-mono text-xs font-semibold text-muted-foreground">
+                              Step {index + 1}
+                            </span>
+                            <div className="flex items-center gap-1">
+                              <Button
+                                type="button"
+                                size="icon-xs"
+                                variant="ghost"
+                                aria-label="Move step up"
+                                disabled={index === 0}
+                                onClick={() => moveFlowchartStep(index, -1)}
+                              >
+                                <ArrowUpIcon />
+                              </Button>
+                              <Button
+                                type="button"
+                                size="icon-xs"
+                                variant="ghost"
+                                aria-label="Move step down"
+                                disabled={index === flowchartSteps.length - 1}
+                                onClick={() => moveFlowchartStep(index, 1)}
+                              >
+                                <ArrowDownIcon />
+                              </Button>
+                              <Button
+                                type="button"
+                                size="icon-xs"
+                                variant="ghost"
+                                aria-label="Remove step"
+                                onClick={() => removeFlowchartStep(index)}
+                              >
+                                <Trash2Icon className="text-destructive" />
+                              </Button>
+                            </div>
+                          </div>
+
+                          <div className="grid gap-2.5 sm:grid-cols-[1fr_170px]">
+                            <Input
+                              placeholder="Step title (e.g. Discover Project Context)"
+                              value={step.title}
+                              onChange={(e) =>
+                                updateFlowchartStep(index, {
+                                  title: e.target.value,
+                                })
+                              }
+                            />
+                            <Select
+                              value={phase}
+                              onValueChange={(value) => {
+                                if (value) {
+                                  updateFlowchartStep(index, {
+                                    phase: value as FlowchartPhase,
+                                  })
+                                }
+                              }}
+                            >
+                              <SelectTrigger className="w-full">
+                                <SelectValue>{phaseLabel}</SelectValue>
+                              </SelectTrigger>
+                              <SelectContent>
+                                {FLOWCHART_PHASE_OPTIONS.map((option) => (
+                                  <SelectItem
+                                    key={option.value}
+                                    value={option.value}
+                                  >
+                                    {option.label}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+
+                          <Input
+                            placeholder="Short detail of what happens in the project (optional)"
+                            value={step.detail ?? ""}
+                            onChange={(e) =>
+                              updateFlowchartStep(index, {
+                                detail: e.target.value,
+                              })
+                            }
+                            className="text-xs"
+                          />
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Optional Mermaid Diagram */}
+              <div className="grid gap-2">
+                <Label htmlFor="entry-mermaid">
+                  Custom Mermaid Diagram{" "}
+                  <span className="font-normal text-muted-foreground">
+                    (optional — for branching flowcharts)
+                  </span>
+                </Label>
+                <Textarea
+                  id="entry-mermaid"
+                  rows={5}
+                  placeholder={"flowchart LR\n  A[Start] --> B{Check State}\n  B -->|Ready| C[Run Setup]\n  B -->|Resume| D[Continue Next Step]"}
+                  value={flowchartMermaid}
+                  onChange={(e) => setFlowchartMermaid(e.target.value)}
+                  className="font-mono text-xs leading-relaxed"
+                />
+              </div>
+            </TabsContent>
+          </Tabs>
         </form>
 
         <DialogFooter className="shrink-0 border-t px-6 py-4">

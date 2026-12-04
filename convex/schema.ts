@@ -23,6 +23,25 @@ export default defineSchema({
     targetTools: v.array(v.string()),
     tags: v.array(v.string()),
     pinned: v.boolean(),
+    beforeSetup: v.optional(v.string()),
+    afterSetup: v.optional(v.string()),
+    flowchartSteps: v.optional(
+      v.array(
+        v.object({
+          title: v.string(),
+          detail: v.optional(v.string()),
+          phase: v.optional(
+            v.union(
+              v.literal("input"),
+              v.literal("action"),
+              v.literal("check"),
+              v.literal("output")
+            )
+          ),
+        })
+      )
+    ),
+    flowchartMermaid: v.optional(v.string()),
     updatedAt: v.number(),
   })
     .index("by_updatedAt", ["updatedAt"])

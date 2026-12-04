@@ -18,6 +18,7 @@ Exact versions come from `package.json`. Update this file whenever a dependency'
 | Theming | `next-themes` | `^0.4.6` | Light / Dark / System (`D` hotkey) |
 | Toasts | `sonner` | `^2.0.8` | |
 | Markdown | `react-markdown` + `remark-gfm` | `^10.1.0` / `^4.0.1` | Readable entry viewer |
+| Diagrams | `mermaid` | `^12.4.1` | Dynamically imported client-side for ` ```mermaid ` blocks & custom flowcharts |
 | Backend | Convex | `^1.51.0` | Cloud, Self-Hosted, or Local Browser fallback ([`convex-backend.md`](convex-backend.md)) |
 | Linting | ESLint + `eslint-config-next` | `^9` / `16.4.6` | Must pass with 0 errors, 0 warnings |
 | Formatting | Prettier + `prettier-plugin-tailwindcss` | `^3.10.1` / `^0.8.1` | |

@@ -5,7 +5,7 @@
 - **Status:** Idle <!-- Idle | Planning | In Progress | Blocked | Verifying -->
 - **Feature:** _none_ <!-- <name> ([spec](features/<slug>.md)) -->
 - **Started:** -
-- **Last Updated:** 12-04-2026 02:24 PM by Antigravity
+- **Last Updated:** 12-04-2026 03:26 PM by Antigravity
 
 ## Goal
 _No active feature._
@@ -29,4 +29,5 @@ _None - pick the next item from [`features/INDEX.md`](features/INDEX.md) or ask 
 - _none_
 
 ## Session Log
+- 12-04-2026 03:26 PM - Reset to Idle after shipping Entry Visual Guides (`context/features/entry-visual-guide.md`)
 - 12-04-2026 02:24 PM - Tracker created (AI Harness Context v2) by Antigravity

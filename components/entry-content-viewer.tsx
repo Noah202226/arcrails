@@ -1,15 +1,23 @@
 "use client"
 
 import * as React from "react"
-import { CheckIcon, CodeIcon, CopyIcon, FileTextIcon } from "lucide-react"
+import {
+  CheckIcon,
+  CodeIcon,
+  CopyIcon,
+  FileTextIcon,
+  GitBranchIcon,
+} from "lucide-react"
 import ReactMarkdown from "react-markdown"
 import remarkGfm from "remark-gfm"
 import { toast } from "sonner"
 
+import { EntryVisualGuide } from "@/components/entry-visual-guide"
+import { MermaidDiagram } from "@/components/mermaid-diagram"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import type { EntryFormat } from "@/lib/types"
+import type { EntryFormat, FlowchartStep } from "@/lib/types"
 
 export interface ParsedFrontmatter {
   frontmatter: Record<string, string>
@@ -229,6 +237,9 @@ export function FormattedMarkdown({ content }: { content: string }) {
               const isBlock = Boolean(langMatch) || rawText.includes("\n")
 
               if (isBlock) {
+                if (langMatch?.[1]?.toLowerCase() === "mermaid") {
+                  return <MermaidDiagram code={rawText} />
+                }
                 return (
                   <CopyableCodeBlock
                     language={langMatch?.[1]}
@@ -255,9 +266,19 @@ export function FormattedMarkdown({ content }: { content: string }) {
 export function EntryContentViewer({
   content,
   format,
+  beforeSetup,
+  afterSetup,
+  flowchartSteps,
+  flowchartMermaid,
+  onEditVisualGuide,
 }: {
   content: string
   format: EntryFormat
+  beforeSetup?: string
+  afterSetup?: string
+  flowchartSteps?: FlowchartStep[]
+  flowchartMermaid?: string
+  onEditVisualGuide?: () => void
 }) {
   const isMarkdown = format === "markdown"
   const lineCount = React.useMemo(
@@ -265,44 +286,63 @@ export function EntryContentViewer({
     [content]
   )
 
-  if (!isMarkdown) {
-    return (
-      <div className="space-y-2">
-        <div className="flex items-center justify-between text-xs text-muted-foreground">
-          <span className="font-medium uppercase">{format}</span>
-          <span>{lineCount} lines</span>
-        </div>
-        <pre className="overflow-x-auto rounded-xl border border-border bg-muted/40 p-4 font-mono text-[13px] leading-6 whitespace-pre-wrap text-foreground/90">
-          {content}
-        </pre>
-      </div>
-    )
-  }
+  const hasVisualGuideData = Boolean(
+    beforeSetup?.trim() ||
+      afterSetup?.trim() ||
+      (flowchartSteps && flowchartSteps.length > 0) ||
+      flowchartMermaid?.trim()
+  )
+
+  const defaultTab = hasVisualGuideData
+    ? "visual"
+    : isMarkdown
+      ? "readable"
+      : "raw"
 
   return (
-    <Tabs defaultValue="readable" className="gap-3">
-      <div className="flex items-center justify-between gap-2">
+    <Tabs defaultValue={defaultTab} className="gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <TabsList>
-          <TabsTrigger value="readable">
-            <FileTextIcon />
-            Readable
+          <TabsTrigger value="visual">
+            <GitBranchIcon />
+            Visual Guide
           </TabsTrigger>
+          {isMarkdown && (
+            <TabsTrigger value="readable">
+              <FileTextIcon />
+              Readable
+            </TabsTrigger>
+          )}
           <TabsTrigger value="raw">
             <CodeIcon />
             Raw Source
           </TabsTrigger>
         </TabsList>
         <span className="text-xs text-muted-foreground">
-          Markdown · {lineCount} lines
+          {isMarkdown ? "Markdown" : format.toUpperCase()} · {lineCount} lines
         </span>
       </div>
 
-      <TabsContent
-        value="readable"
-        className="rounded-2xl border border-border bg-card/60 p-5"
-      >
-        <FormattedMarkdown content={content} />
+      <TabsContent value="visual" className="pt-1">
+        <EntryVisualGuide
+          content={content}
+          beforeSetup={beforeSetup}
+          afterSetup={afterSetup}
+          flowchartSteps={flowchartSteps}
+          flowchartMermaid={flowchartMermaid}
+          renderMarkdown={(md) => <FormattedMarkdown content={md} />}
+          onEditVisualGuide={onEditVisualGuide}
+        />
       </TabsContent>
+
+      {isMarkdown && (
+        <TabsContent
+          value="readable"
+          className="rounded-2xl border border-border bg-card/60 p-5"
+        >
+          <FormattedMarkdown content={content} />
+        </TabsContent>
+      )}
 
       <TabsContent value="raw">
         <pre className="overflow-x-auto rounded-2xl border border-border bg-muted/40 p-4 font-mono text-[13px] leading-6 whitespace-pre-wrap text-foreground/90">

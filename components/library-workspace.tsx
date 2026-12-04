@@ -10,6 +10,7 @@ import {
   DatabaseIcon,
   DownloadIcon,
   FileCode2Icon,
+  GitBranchIcon,
   LayoutGridIcon,
   ListIcon,
   PencilIcon,
@@ -221,6 +222,10 @@ export function LibraryWorkspace() {
       targetTools: entry.targetTools,
       tags: entry.tags,
       pinned: entry.pinned,
+      beforeSetup: entry.beforeSetup,
+      afterSetup: entry.afterSetup,
+      flowchartSteps: entry.flowchartSteps,
+      flowchartMermaid: entry.flowchartMermaid,
     }))
     downloadTextFile(
       "arcrails-library.json",
@@ -271,6 +276,40 @@ export function LibraryWorkspace() {
             : [],
           tags: Array.isArray(item.tags) ? item.tags.map(String) : [],
           pinned: Boolean(item.pinned),
+          beforeSetup:
+            typeof item.beforeSetup === "string" && item.beforeSetup.trim()
+              ? item.beforeSetup
+              : undefined,
+          afterSetup:
+            typeof item.afterSetup === "string" && item.afterSetup.trim()
+              ? item.afterSetup
+              : undefined,
+          flowchartSteps: Array.isArray(item.flowchartSteps)
+            ? item.flowchartSteps
+                .filter(
+                  (s): s is Record<string, unknown> =>
+                    typeof s === "object" &&
+                    s !== null &&
+                    typeof (s as Record<string, unknown>).title === "string"
+                )
+                .map((s) => ({
+                  title: String(s.title),
+                  detail:
+                    typeof s.detail === "string" && s.detail.trim()
+                      ? s.detail
+                      : undefined,
+                  phase: (["input", "action", "check", "output"].includes(
+                    String(s.phase)
+                  )
+                    ? s.phase
+                    : "action") as "input" | "action" | "check" | "output",
+                }))
+            : undefined,
+          flowchartMermaid:
+            typeof item.flowchartMermaid === "string" &&
+            item.flowchartMermaid.trim()
+              ? item.flowchartMermaid
+              : undefined,
         }))
 
       if (valid.length === 0) {
@@ -550,6 +589,12 @@ export function LibraryWorkspace() {
             const isCopied = copiedId === entry._id
             const excerpt = getReadableExcerpt(entry.content, entry.format)
             const lines = countLines(entry.content)
+            const hasVisualGuide = Boolean(
+              entry.beforeSetup?.trim() ||
+                entry.afterSetup?.trim() ||
+                (entry.flowchartSteps && entry.flowchartSteps.length > 0) ||
+                entry.flowchartMermaid?.trim()
+            )
 
             return (
               <Card
@@ -569,6 +614,15 @@ export function LibraryWorkspace() {
                       >
                         <FileCode2Icon className="size-3" />
                         {entry.fileName}
+                      </Badge>
+                    )}
+                    {hasVisualGuide && (
+                      <Badge
+                        variant="outline"
+                        className="border-primary/30 bg-primary/5 text-[10px] text-primary"
+                      >
+                        <GitBranchIcon className="size-2.5" />
+                        Visual Guide
                       </Badge>
                     )}
                     <span className="text-[11px] text-muted-foreground">
@@ -727,7 +781,7 @@ export function LibraryWorkspace() {
       >
         <SheetContent
           side="right"
-          className="h-dvh w-[calc(100vw-1rem)] max-w-none overflow-hidden sm:w-[calc(100vw-3rem)] data-[side=right]:sm:max-w-[calc(100vw-3rem)]"
+          className="h-dvh overflow-hidden data-[side=right]:w-[calc(100vw-0.75rem)] data-[side=right]:max-w-none data-[side=right]:sm:w-[calc(100vw-2rem)] data-[side=right]:sm:max-w-none"
         >
           {selectedEntry &&
             (() => {
@@ -773,7 +827,7 @@ export function LibraryWorkspace() {
                   </SheetHeader>
 
                   {/* Clean 2-Column Reader Body */}
-                  <div className="grid min-h-0 flex-1 grid-cols-1 divide-y overflow-hidden lg:grid-cols-[290px_1fr] lg:divide-x lg:divide-y-0">
+                  <div className="grid min-h-0 flex-1 grid-cols-1 divide-y overflow-hidden lg:grid-cols-[255px_1fr] lg:divide-x lg:divide-y-0">
                     {/* Left Metadata & Outline Pane */}
                     <div className="min-h-0 space-y-5 overflow-y-auto bg-muted/15 px-5 py-5">
                       <div className="space-y-2.5">
@@ -920,6 +974,14 @@ export function LibraryWorkspace() {
                         key={selectedEntry._id}
                         content={selectedEntry.content}
                         format={selectedEntry.format}
+                        beforeSetup={selectedEntry.beforeSetup}
+                        afterSetup={selectedEntry.afterSetup}
+                        flowchartSteps={selectedEntry.flowchartSteps}
+                        flowchartMermaid={selectedEntry.flowchartMermaid}
+                        onEditVisualGuide={() => {
+                          openEditDialog(selectedEntry, "visual")
+                          setSelectedEntryId(null)
+                        }}
                       />
                     </div>
                   </div>

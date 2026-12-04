@@ -20,6 +20,7 @@ Use this index to see what ArcRails already supports, what is actively being bui
 | 7 | **Stack Templates & CRUD** | 100% Convex-backed `/stacks` directory (offline/local-first DB options, hide Next.js devIndicators option, near-fullscreen 3-column Template Details & Create/Edit modals, inline prompt/command editing, duplicate, pin, and permanent delete) | 12-04-2026 02:16 AM (git) | 12-04-2026 02:16 AM (git) + CRUD (uncommitted) | `app/stacks/page.tsx`, `components/stack-builder.tsx`, `components/stack-template-dialog.tsx`, `lib/stacks.ts` | [spec](tech-stack-picker.md) |
 | 8 | **AI Harness Context v2** | Added `ai-rules.md`, `tech-stack.md`, `ai-interaction.md`, `current-feature.md` resume tracker, timestamped feature index, and resume-aware feature workflow skill | 12-04-2026 02:22 PM | 12-04-2026 02:30 PM | `AGENTS.md`, `context/ai-rules.md`, `context/tech-stack.md`, `context/ai-interaction.md`, `context/current-feature.md`, `context/features/*`, `.agents/skills/arcrails-feature-workflow/SKILL.md` | - |
 | 9 | **Self-Hosted Fonts** | Inter + Geist Mono bundled as variable `.woff2` in `app/fonts/` via `next/font/local`, so `next build` works offline / behind proxies | 12-04-2026 02:48 PM | 12-04-2026 02:50 PM | `app/layout.tsx`, `app/fonts/*` | - |
+| 10 | **Entry Visual Guides** | Side-by-side Before/After Setup cards, native step-by-step Project Impact Flowchart (with auto-infer from Markdown `##` headings), client-side Mermaid diagram support, and 2-tab Create/Edit modal across all entry types | 12-04-2026 03:22 PM | 12-04-2026 03:26 PM | `components/entry-visual-guide.tsx`, `components/mermaid-diagram.tsx`, `components/entry-content-viewer.tsx`, `components/entry-dialog.tsx`, `convex/schema.ts`, `lib/types.ts` | [spec](entry-visual-guide.md) |
 
 ---
 
@@ -48,6 +49,7 @@ Create a spec from [`_template.md`](_template.md) before implementing any of the
 
 Newest first. Format: `<timestamp> - <feature> - <Created | Started | Shipped | Updated> - <note>`
 
+- 12-04-2026 03:26 PM - Entry Visual Guides - Shipped - Before/After Setup, Project Impact Flowchart, and Mermaid support across all entry types
 - 12-04-2026 02:50 PM - Self-Hosted Fonts - Shipped - Replaced `next/font/google` with bundled `next/font/local` to fix offline build failures
 - 12-04-2026 02:30 PM - AI Harness Context v2 - Shipped - New context files, resume tracker, timestamped index
 - 12-04-2026 02:22 PM - AI Harness Context v2 - Created/Started

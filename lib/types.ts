@@ -16,6 +16,14 @@ export type EntrySubtype =
 
 export type EntryFormat = "markdown" | "json" | "yaml" | "text"
 
+export type FlowchartPhase = "input" | "action" | "check" | "output"
+
+export interface FlowchartStep {
+  title: string
+  detail?: string
+  phase?: FlowchartPhase
+}
+
 export interface HarnessEntry {
   _id: string
   _creationTime?: number
@@ -29,6 +37,10 @@ export interface HarnessEntry {
   targetTools: string[]
   tags: string[]
   pinned: boolean
+  beforeSetup?: string
+  afterSetup?: string
+  flowchartSteps?: FlowchartStep[]
+  flowchartMermaid?: string
   updatedAt: number
 }
 
@@ -143,6 +155,34 @@ export const STARTER_ENTRIES: CreateEntryInput[] = [
     targetTools: ["Claude Code", "Cursor", "Antigravity"],
     tags: ["persona", "architecture", "system-prompt"],
     pinned: true,
+    beforeSetup: `- Agent jumps straight into editing files without checking existing conventions
+- Introduces speculative abstractions or inconsistent patterns
+- Reports completion without running typecheck or tests`,
+    afterSetup: `- Reads existing types, conventions, and tests before proposing edits
+- Summarizes trade-offs in 2–3 concise bullets when multiple options exist
+- Ships minimal, verified diffs backed by typecheck, lint, and build`,
+    flowchartSteps: [
+      {
+        title: "Inspect Codebase",
+        detail: "Read existing conventions, types, and tests before touching code",
+        phase: "input",
+      },
+      {
+        title: "Weigh Trade-offs",
+        detail: "Compare architectural options in 2–3 concise bullets",
+        phase: "action",
+      },
+      {
+        title: "Ship Minimal Diff",
+        detail: "Implement direct, maintainable code without speculative abstractions",
+        phase: "action",
+      },
+      {
+        title: "Verify End-to-End",
+        detail: "Run typecheck, lint, and build; cite exact files & assumptions",
+        phase: "check",
+      },
+    ],
     content: `# Role: Principal Systems Architect
 
 You are a pragmatic principal software engineer prioritizing correctness, maintainability, and minimal diffs.
@@ -169,6 +209,34 @@ You are a pragmatic principal software engineer prioritizing correctness, mainta
     targetTools: ["Antigravity", "Claude Code", "Codex"],
     tags: ["workflow", "planning", "verification"],
     pinned: true,
+    beforeSetup: `- Ad-hoc prompts lead to half-finished features and surprise regressions
+- Version-specific framework rules (Next.js 16, React 19) get overlooked
+- Ambiguous requirements are guessed instead of clarified upfront`,
+    afterSetup: `- Every non-trivial feature follows a repeatable 4-phase delivery loop
+- Touched files, schemas, and framework constraints are mapped before coding
+- Zero lint/typecheck errors before reporting completion`,
+    flowchartSteps: [
+      {
+        title: "1. Discovery",
+        detail: "Locate touched files, schemas, tests, and framework constraints",
+        phase: "input",
+      },
+      {
+        title: "2. Design & Plan",
+        detail: "List exact file changes and confirm ambiguous product decisions",
+        phase: "action",
+      },
+      {
+        title: "3. Implementation",
+        detail: "Write cohesive, type-safe changes matching repo conventions",
+        phase: "action",
+      },
+      {
+        title: "4. Verification",
+        detail: "Run typecheck, lint, and build; fix all warnings before finishing",
+        phase: "check",
+      },
+    ],
     content: `# Feature Delivery Workflow
 
 Follow these four phases in order:
@@ -200,6 +268,38 @@ Follow these four phases in order:
     targetTools: ["Antigravity", "Claude Code", "Codex"],
     tags: ["skill", "template", "frontmatter"],
     pinned: true,
+    beforeSetup: `\`\`\`text
+project/
+└── (no reusable agent skill folders; prompts pasted manually each chat)
+\`\`\``,
+    afterSetup: `\`\`\`text
+project/
+└── .agents/skills/my-custom-skill/
+    ├── SKILL.md       # YAML frontmatter triggers + step-by-step runbook
+    └── scripts/       # Optional deterministic helper scripts
+\`\`\``,
+    flowchartSteps: [
+      {
+        title: "Trigger Match",
+        detail: "Agent reads YAML frontmatter description and loads SKILL.md on demand",
+        phase: "input",
+      },
+      {
+        title: "Check Prerequisites",
+        detail: "Inspect target workspace files and confirm required inputs",
+        phase: "input",
+      },
+      {
+        title: "Run Procedure",
+        detail: "Execute deterministic steps or helper scripts safely",
+        phase: "action",
+      },
+      {
+        title: "Validate Output",
+        detail: "Verify acceptance criteria and report exact outputs",
+        phase: "output",
+      },
+    ],
     content: `---
 name: my-custom-skill
 description: Explain clearly what this skill does and the exact triggers for when an agent should load it.
@@ -231,6 +331,34 @@ description: Explain clearly what this skill does and the exact triggers for whe
     targetTools: ["Antigravity", "Claude Code", "Codex", "Cursor"],
     tags: ["skill", "git", "github", "workflow", "commit"],
     pinned: true,
+    beforeSetup: `- Easy to accidentally commit \`.env.local\`, keys, or broken builds
+- Vague commit messages like \`update\` or \`fix stuff\`
+- Agents run \`git push\` without confirming the message or target branch`,
+    afterSetup: `- Every push runs a read-only diff + secrets audit first
+- Interactive modal lets you pick or customize a Conventional Commit message
+- Pre-push build gate verifies the code before staging, committing, and pushing`,
+    flowchartSteps: [
+      {
+        title: "Inspect & Secrets Audit",
+        detail: "Run git status/diff and verify no .env, keys, or tokens are exposed",
+        phase: "input",
+      },
+      {
+        title: "Approve Commit Modal",
+        detail: "Choose Conventional Commit message and confirm build/push action",
+        phase: "check",
+      },
+      {
+        title: "Pre-Push Build Gate",
+        detail: "Run production build; stop immediately if code or type errors occur",
+        phase: "check",
+      },
+      {
+        title: "Stage, Commit & Push",
+        detail: "Run git add -A, git commit, git push and report commit SHA",
+        phase: "output",
+      },
+    ],
     content: `---
 name: git-push-workflow
 description: >-
@@ -301,6 +429,32 @@ git push origin <current-branch>
     targetTools: ["Claude Code", "Cursor", "Antigravity", "Codex"],
     tags: ["nextjs", "convex", "rules", "typescript"],
     pinned: false,
+    beforeSetup: `- Agents default to outdated Next.js patterns or hardcoded hex colors
+- Convex schema edits risk breaking existing documents
+- Loose \`any\` types slip into components and mutations`,
+    afterSetup: `\`\`\`text
+project/
+├── AGENTS.md    # Drop-in Next.js + Tailwind v4 + Convex rules
+└── CLAUDE.md    # Points directly to @AGENTS.md
+\`\`\`
+- Every session enforces Server Components, design tokens, and strict validators`,
+    flowchartSteps: [
+      {
+        title: "Load AGENTS.md",
+        detail: "Agent reads workspace guardrails automatically at session start",
+        phase: "input",
+      },
+      {
+        title: "Enforce Stack Rules",
+        detail: "Use App Router, Tailwind v4 tokens, and backward-compatible Convex v.* validators",
+        phase: "action",
+      },
+      {
+        title: "Quality Gate",
+        detail: "Pass tsc --noEmit and ESLint with zero errors and no untyped any",
+        phase: "check",
+      },
+    ],
     content: `# Workspace Agent Rules
 
 ## Stack Guardrails
@@ -324,6 +478,29 @@ git push origin <current-branch>
     targetTools: ["Antigravity", "Claude Code", "Cursor", "Codex"],
     tags: ["ui-ux", "guardrails", "modals", "clean-ui", "rules"],
     pinned: true,
+    beforeSetup: `- Duplicate "+ New" buttons cluttered across sidebar, header, and toolbar
+- Long Markdown instructions cramped inside tiny raw \`<pre>\` boxes
+- Dense CRUD forms stacked awkwardly beneath directory lists`,
+    afterSetup: `- One context-aware primary CTA per page header toolbar
+- Section-specific create modals with pre-filled defaults & destination badges
+- Wide 2–3 column detail modals with Readable / Raw toggles`,
+    flowchartSteps: [
+      {
+        title: "Audit Layout Chrome",
+        detail: "Keep sidebar for nav, header for status/theme, toolbar for single primary CTA",
+        phase: "input",
+      },
+      {
+        title: "Scope Modals",
+        detail: "Tailor create/edit dialogs to the active section and hide redundant pickers",
+        phase: "action",
+      },
+      {
+        title: "Polish Previews",
+        detail: "Render formatted Markdown with Raw toggle and strip frontmatter from excerpts",
+        phase: "output",
+      },
+    ],
     content: `# UI/UX & Layout Guardrails
 
 Follow these UX rules whenever building dashboards, lists, or CRUD workflows:
@@ -359,6 +536,27 @@ Follow these UX rules whenever building dashboards, lists, or CRUD workflows:
     targetTools: ["MCP", "Claude Code", "Cursor", "Antigravity"],
     tags: ["mcp", "harness", "config"],
     pinned: false,
+    beforeSetup: `- AI agent cannot query Convex tables or browse project files via MCP
+- Manual copy-pasting of schema and database state into chat`,
+    afterSetup: `- Drop \`mcp.json\` into your IDE/CLI harness config
+- Agent gains live Filesystem and Convex MCP tools automatically`,
+    flowchartSteps: [
+      {
+        title: "Add mcp.json",
+        detail: "Save MCP server definitions into your AI tool configuration",
+        phase: "input",
+      },
+      {
+        title: "Boot MCP Servers",
+        detail: "Launch filesystem and Convex MCP servers via npx on demand",
+        phase: "action",
+      },
+      {
+        title: "Live Tool Access",
+        detail: "Agent inspects files and Convex backend state directly during tasks",
+        phase: "output",
+      },
+    ],
     content: `{
   "mcpServers": {
     "filesystem": {
@@ -383,6 +581,27 @@ Follow these UX rules whenever building dashboards, lists, or CRUD workflows:
     targetTools: ["Claude Code", "Cursor", "Codex", "OpenCode"],
     tags: ["review", "security", "snippet"],
     pinned: false,
+    beforeSetup: `- Code reviews get bogged down in formatting nitpicks
+- Subtle race conditions, unhandled errors, or secret leaks get missed`,
+    afterSetup: `- Focused staff-engineer diff audit highlighting real bugs & security risks
+- Actionable output with exact file/line ranges, failure scenario, and minimal fix`,
+    flowchartSteps: [
+      {
+        title: "Feed Git Diff",
+        detail: "Paste or attach the current PR / staged diff with this snippet",
+        phase: "input",
+      },
+      {
+        title: "Audit Critical Paths",
+        detail: "Scan for logic bugs, race conditions, security flaws, and perf regressions",
+        phase: "check",
+      },
+      {
+        title: "Actionable Report",
+        detail: "Output file/line ranges, concrete failure scenarios, and minimal fixes",
+        phase: "output",
+      },
+    ],
     content: `Review the current git diff as a senior staff engineer.
 Focus strictly on:
 1. Logic bugs, race conditions, and unhandled error paths.
