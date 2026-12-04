@@ -1,6 +1,6 @@
 import * as React from "react"
 import type { Metadata } from "next"
-import { Geist_Mono, Inter } from "next/font/google"
+import localFont from "next/font/local"
 
 import { AppSidebar } from "@/components/app-sidebar"
 import { ConvexClientProvider } from "@/components/convex-client-provider"
@@ -14,11 +14,20 @@ import { cn } from "@/lib/utils"
 
 import "./globals.css"
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
+// Google Fonts (Inter + Geist Mono) are self-hosted from app/fonts so builds
+// never depend on fonts.googleapis.com (offline, proxy, CI, or AI sandboxes).
+const inter = localFont({
+  src: "./fonts/Inter-Variable.woff2",
+  variable: "--font-sans",
+  weight: "100 900",
+  display: "swap",
+})
 
-const fontMono = Geist_Mono({
-  subsets: ["latin"],
+const fontMono = localFont({
+  src: "./fonts/GeistMono-Variable.woff2",
   variable: "--font-mono",
+  weight: "100 900",
+  display: "swap",
 })
 
 export const metadata: Metadata = {

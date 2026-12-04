@@ -3,10 +3,9 @@
 import * as React from "react"
 import Link from "next/link"
 import { usePathname, useSearchParams } from "next/navigation"
-import { CloudIcon, HardDriveIcon, PlusIcon, ServerIcon } from "lucide-react"
+import { CloudIcon, HardDriveIcon, ServerIcon } from "lucide-react"
 
 import { useConvexConnection } from "@/components/convex-client-provider"
-import { useEntries } from "@/components/entries-provider"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -17,7 +16,6 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb"
-import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import {
@@ -30,7 +28,6 @@ import {
 export function SiteHeader() {
   const pathname = usePathname()
   const searchParams = useSearchParams()
-  const { openCreateDialog } = useEntries()
   const { mode, connectionStatus } = useConvexConnection()
 
   const category = searchParams.get("category") as EntryCategory | null
@@ -66,7 +63,7 @@ export function SiteHeader() {
   const isStackBuilder = pathname === "/stacks"
 
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b px-4 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
+    <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between gap-2 border-b bg-background/95 px-4 backdrop-blur-md transition-[width,height] ease-linear supports-[backdrop-filter]:bg-background/80 group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 md:rounded-t-xl">
       <div className="flex min-w-0 items-center gap-2">
         <SidebarTrigger className="-ml-1" />
         <Separator
@@ -88,7 +85,7 @@ export function SiteHeader() {
               </BreadcrumbItem>
             ) : isStackBuilder ? (
               <BreadcrumbItem>
-                <BreadcrumbPage>Stack Builder</BreadcrumbPage>
+                <BreadcrumbPage>Stack Templates</BreadcrumbPage>
               </BreadcrumbItem>
             ) : pinnedOnly ? (
               <BreadcrumbItem>
@@ -137,14 +134,6 @@ export function SiteHeader() {
           <modeBadge.Icon className="size-3" />
           {modeBadge.label}
         </Badge>
-
-        <Button
-          size="sm"
-          onClick={() => openCreateDialog(category ?? "instruction")}
-        >
-          <PlusIcon data-icon="inline-start" />
-          <span className="hidden sm:inline">New Entry</span>
-        </Button>
 
         <ThemeToggle />
       </div>

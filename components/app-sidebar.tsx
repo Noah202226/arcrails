@@ -15,7 +15,6 @@ import {
   HardDriveIcon,
   LayersIcon,
   PinIcon,
-  PlusIcon,
   ServerIcon,
   ShieldCheckIcon,
   SparklesIcon,
@@ -73,7 +72,7 @@ const INSTRUCTION_SUBTYPES = [
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const pathname = usePathname()
   const searchParams = useSearchParams()
-  const { entries, openCreateDialog } = useEntries()
+  const { entries } = useEntries()
   const { mode, activeUrl, connectionStatus } = useConvexConnection()
 
   const activeCategory = searchParams.get("category")
@@ -81,28 +80,33 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const pinnedOnly = searchParams.get("pinned") === "1"
 
   const counts = React.useMemo(() => {
+    let total = 0
     let pinned = 0
     let instruction = 0
     let rule = 0
     let setup = 0
     let snippet = 0
-    let stackPrompts = 0
+    let stackTemplates = 0
     for (const entry of entries) {
+      if (entry.tags.includes("stack-template")) {
+        stackTemplates++
+        continue
+      }
+      total++
       if (entry.pinned) pinned++
-      if (entry.tags.includes("stack-prompt")) stackPrompts++
       if (entry.category === "instruction") instruction++
       else if (entry.category === "rule") rule++
       else if (entry.category === "setup") setup++
       else if (entry.category === "snippet") snippet++
     }
     return {
-      total: entries.length,
+      total,
       pinned,
       instruction,
       rule,
       setup,
       snippet,
-      stackPrompts,
+      stackTemplates,
     }
   }, [entries])
 
@@ -148,16 +152,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                   AI Harness Vault
                 </span>
               </div>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              variant="outline"
-              tooltip="New Harness Entry"
-              onClick={() => openCreateDialog("instruction")}
-            >
-              <PlusIcon />
-              <span>New Entry</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
@@ -294,15 +288,15 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton
-                tooltip="Tech Stack Builder"
+                tooltip="Stack Templates"
                 isActive={pathname === "/stacks"}
                 render={<Link href="/stacks" />}
               >
                 <WandSparklesIcon />
-                <span>Stack Builder</span>
+                <span>Stack Templates</span>
               </SidebarMenuButton>
-              {counts.stackPrompts > 0 && (
-                <SidebarMenuBadge>{counts.stackPrompts}</SidebarMenuBadge>
+              {counts.stackTemplates > 0 && (
+                <SidebarMenuBadge>{counts.stackTemplates}</SidebarMenuBadge>
               )}
             </SidebarMenuItem>
           </SidebarMenu>

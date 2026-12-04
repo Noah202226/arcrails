@@ -3,9 +3,9 @@ import type { Metadata } from "next"
 import { StackBuilder } from "@/components/stack-builder"
 
 export const metadata: Metadata = {
-  title: "Stack Builder",
+  title: "Stack Templates",
   description:
-    "Pick your tech stack across Frontend, Backend, Auth, and AI Harness to generate and save project-creation prompts.",
+    "Browse, create, edit, and copy reusable tech stack templates and setup prompts for new projects.",
 }
 
 export default function StacksPage() {

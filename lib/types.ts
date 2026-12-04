@@ -314,6 +314,41 @@ git push origin <current-branch>
 - Avoid \`any\` — narrow unknown values explicitly.`,
   },
   {
+    title: "Clean App UI/UX & Modal Guardrails",
+    category: "rule",
+    subtype: "guardrail",
+    summary:
+      "Reusable UI/UX rules for AI coding agents: single context-aware CTA per view, section-specific modals, wide multi-column detail/CRUD dialogs, and readable Markdown previews.",
+    fileName: "ui-ux-rules.md",
+    format: "markdown",
+    targetTools: ["Antigravity", "Claude Code", "Cursor", "Codex"],
+    tags: ["ui-ux", "guardrails", "modals", "clean-ui", "rules"],
+    pinned: true,
+    content: `# UI/UX & Layout Guardrails
+
+Follow these UX rules whenever building dashboards, lists, or CRUD workflows:
+
+## 1. No Redundant Create Buttons
+- Keep the sidebar strictly for navigation & status, and the top header strictly for breadcrumbs, global status, and theme toggle.
+- Place **one** clear primary action button in each page's header toolbar, labeled specifically for that view (e.g. \`+ New Rule\`, \`+ New Skill\`, \`+ New Template\`).
+
+## 2. Context-Aware, Section-Specific Modals
+- Every sidebar section should open a tailored create modal scoped to that section:
+  - Display a clear destination badge & icon (e.g. \`Adding to Rules & Guardrails\`).
+  - Hide redundant Category/Type dropdowns when the user is already inside that filtered section.
+  - Pre-fill sensible defaults (filename, format, placeholders) and offer a 1-click starter boilerplate button.
+
+## 3. Clean Directory Pages + Spacious Multi-Column Modals
+- Keep listing pages clean and scannable (search, filter tabs, roomy card grid or list) rather than stacking dense forms beneath lists.
+- For detail viewers and complex CRUD forms (prompts, configs, stack templates), use wide or near-fullscreen minimal-margin modals with **2–3 independently scrollable columns** and pinned header/footer actions.
+- Always allow inline editing of generated instructions or CLI commands (**Readable / Edit / Raw** tabs) with a 1-click Reset option.
+
+## 4. Readable Content Previews
+- Never leave long Markdown instructions trapped in tiny raw \`<pre>\` boxes.
+- Render formatted Markdown (headings, lists, tables, copyable code blocks) alongside a **Raw Source** toggle, and strip noisy YAML frontmatter from card preview excerpts.
+- Hide distracting dev-tool floating badges (\`devIndicators: false\` in Next.js) when building polished internal tools.`,
+  },
+  {
     title: "Self-Hosted & Cloud MCP Server Harness",
     category: "setup",
     subtype: "mcp-config",

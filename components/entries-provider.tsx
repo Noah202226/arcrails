@@ -5,13 +5,15 @@ import { useMutation, useQuery } from "convex/react"
 import { toast } from "sonner"
 
 import { useConvexConnection } from "@/components/convex-client-provider"
-import { EntryDialog } from "@/components/entry-dialog"
+import {
+  EntryDialog,
+  type CreateDialogOptions,
+} from "@/components/entry-dialog"
 import { Button } from "@/components/ui/button"
 import { convexEntriesApi } from "@/lib/convex-api"
 import {
   STARTER_ENTRIES,
   type CreateEntryInput,
-  type EntryCategory,
   type HarnessEntry,
 } from "@/lib/types"
 
@@ -27,7 +29,7 @@ interface EntriesContextValue {
   deleteEntry: (id: string) => Promise<void>
   seedStarters: () => Promise<void>
   importEntries: (items: CreateEntryInput[]) => Promise<void>
-  openCreateDialog: (defaultCategory?: EntryCategory) => void
+  openCreateDialog: (options?: CreateDialogOptions) => void
   openEditDialog: (entry: HarnessEntry) => void
 }
 
@@ -77,19 +79,20 @@ function EntriesShell({
   const [editingEntry, setEditingEntry] = React.useState<HarnessEntry | null>(
     null
   )
-  const [defaultCategory, setDefaultCategory] =
-    React.useState<EntryCategory>("instruction")
+  const [createOptions, setCreateOptions] = React.useState<CreateDialogOptions>(
+    {}
+  )
 
-  const openCreateDialog = React.useCallback((category?: EntryCategory) => {
+  const openCreateDialog = React.useCallback((options?: CreateDialogOptions) => {
     setEditingEntry(null)
-    setDefaultCategory(category ?? "instruction")
+    setCreateOptions(options ?? {})
     setDialogSession((n) => n + 1)
     setDialogOpen(true)
   }, [])
 
   const openEditDialog = React.useCallback((entry: HarnessEntry) => {
     setEditingEntry(entry)
-    setDefaultCategory(entry.category)
+    setCreateOptions({})
     setDialogSession((n) => n + 1)
     setDialogOpen(true)
   }, [])
@@ -122,7 +125,7 @@ function EntriesShell({
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         initialEntry={editingEntry}
-        defaultCategory={defaultCategory}
+        createOptions={createOptions}
         onSave={handleSave}
       />
     </EntriesContext.Provider>

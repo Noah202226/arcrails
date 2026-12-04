@@ -112,7 +112,7 @@ function CopyableCodeBlock({
   )
 }
 
-function FormattedMarkdown({ content }: { content: string }) {
+export function FormattedMarkdown({ content }: { content: string }) {
   const { frontmatter, body } = React.useMemo(
     () => parseFrontmatter(content),
     [content]

@@ -14,10 +14,16 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 > **How to use this repo's context:** Don't scan the entire codebase first. Use the routing table below to read only the `context/` file(s) relevant to your task.
 
+> **Start here - every session:** Read [`context/current-feature.md`](context/current-feature.md) first. If its `Status` is not `Idle`, resume from its **Next Step** (work may have stopped mid-task or hit an AI quota limit). Then follow [`context/ai-interaction.md`](context/ai-interaction.md).
+
 ## Context Routing Table
 
 | If your task involves... | Read this first |
 | --- | --- |
+| Resuming unfinished work / live progress of the active feature | [`context/current-feature.md`](context/current-feature.md) |
+| How agents must plan, checkpoint, verify, and finish tasks | [`context/ai-interaction.md`](context/ai-interaction.md) |
+| Full guardrails, coding conventions, Do/Don't, secrets hygiene | [`context/ai-rules.md`](context/ai-rules.md) |
+| Dependency versions and dev/build/verify commands | [`context/tech-stack.md`](context/tech-stack.md) |
 | Overall structure, routes, providers, file map, or `HarnessEntry` data model | [`context/architecture.md`](context/architecture.md) |
 | UI components, layouts, shadcn/ui (`base-maia` / Base UI), forms, React 19, or Next.js 16 | [`context/ui-guidelines.md`](context/ui-guidelines.md) |
 | Convex schema, queries/mutations, Cloud/Self-Hosted setup, accounts, or Cloud-to-VPS migration | [`context/convex-backend.md`](context/convex-backend.md) |
@@ -35,7 +41,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 5. **Secrets Hygiene:** Never commit `.env.local`, admin keys, or deployment tokens. Keep placeholders generic.
 
 ## Context Maintenance
-When shipping a new feature, route, Convex schema change, or architectural guardrail, update `context/features/INDEX.md` and the matching `context/*.md` file in the same change so context never drifts.
+When shipping a new feature, route, Convex schema change, or architectural guardrail, update `context/features/INDEX.md` (with **Created** / **Implemented** timestamps in `MM-DD-YYYY hh:mm AM/PM` format) and the matching `context/*.md` file in the same change so context never drifts. Keep `context/current-feature.md` updated at every checkpoint and reset it to `Idle` when the feature ships.
 
 ## Verification
 - **During development** (after meaningful code changes):

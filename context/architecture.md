@@ -6,6 +6,7 @@
 
 - **Frontend:** Next.js `16.4` (App Router + Turbopack), React `19.3`, TypeScript `5`, Tailwind CSS `4`, shadcn/ui (`base-maia` on `@base-ui/react`)
 - **Backend:** Convex (supports **Convex Cloud**, **Self-Hosted Convex**, and an offline **Local Browser Mode** fallback)
+- **Exact versions & commands:** see [`tech-stack.md`](tech-stack.md)
 
 ---
 
@@ -59,7 +60,8 @@ ThemeProvider (next-themes + "D" dark-mode hotkey)
 | `components/site-header.tsx` | Path/query-driven breadcrumbs, live Convex badge, global `+ New Entry` button, `ThemeToggle` |
 | `components/library-workspace.tsx` | Search, category/subtype filters, Grid/List view toggle, readable card previews, 1-click copy, wide scrolling `Sheet` reader, single-file download, JSON export/import |
 | `components/entry-content-viewer.tsx` | YAML frontmatter parser, GFM Markdown reader (`react-markdown` + `remark-gfm`), copyable code blocks, and Readable / Raw source toggle |
-| `components/stack-builder.tsx` | Interactive Tech Stack Picker (4 layers, presets, custom items), live prompt preview (`EntryContentViewer`), 1-click Save to Library, and Saved Stack Prompts list |
+| `components/stack-builder.tsx` | Clean `/stacks` Stack Templates directory (search, All/My Saved/Built-in tabs) + Template Details & Live Prompt Modal (`EntryContentViewer`) |
+| `components/stack-template-dialog.tsx` | Full Create/Edit CRUD modal for custom reusable stack templates (4 stack layers, custom items, prompt style, default goal/constraints) |
 | `components/entry-dialog.tsx` | Create/edit modal for `HarnessEntry` records |
 | `components/convex-client-provider.tsx` | Dual-mode Convex client (`NEXT_PUBLIC_CONVEX_URL` + browser override + live `subscribeToConnectionState`) |
 | `components/entries-provider.tsx` | Unified `useEntries()` store switching between `ConvexBackedEntriesProvider` (with error boundary) and `LocalEntriesProvider` |

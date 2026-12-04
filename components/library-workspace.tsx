@@ -94,6 +94,47 @@ function countLines(text: string): number {
   return text.split(/\r?\n/).length
 }
 
+function countWords(text: string): number {
+  return text.trim().split(/\s+/).filter(Boolean).length
+}
+
+function extractMarkdownHeadings(
+  content: string
+): { level: number; text: string }[] {
+  const withoutFrontmatter = content
+    .replace(/\r\n/g, "\n")
+    .replace(/^---\n[\s\S]*?\n---\n?/, "")
+  const headings: { level: number; text: string }[] = []
+  let inCodeFence = false
+  for (const line of withoutFrontmatter.split("\n")) {
+    if (line.trim().startsWith("```")) {
+      inCodeFence = !inCodeFence
+      continue
+    }
+    if (inCodeFence) continue
+    const match = line.match(/^(#{1,3})\s+(.+)$/)
+    if (match) {
+      headings.push({
+        level: match[1].length,
+        text: match[2].replace(/[`*_]/g, "").trim(),
+      })
+    }
+  }
+  return headings
+}
+
+function formatUpdatedDate(timestamp: number): string {
+  try {
+    return new Intl.DateTimeFormat("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    }).format(new Date(timestamp))
+  } catch {
+    return ""
+  }
+}
+
 export function LibraryWorkspace() {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -127,9 +168,14 @@ export function LibraryWorkspace() {
     [entries, selectedEntryId]
   )
 
+  const libraryEntries = React.useMemo(
+    () => entries.filter((entry) => !entry.tags.includes("stack-template")),
+    [entries]
+  )
+
   const filteredEntries = React.useMemo(() => {
     const q = query.trim().toLowerCase()
-    return entries
+    return libraryEntries
       .filter((entry) => {
         if (pinnedOnly && !entry.pinned) return false
         if (activeCategory && entry.category !== activeCategory) return false
@@ -148,7 +194,7 @@ export function LibraryWorkspace() {
         if (a.pinned !== b.pinned) return a.pinned ? -1 : 1
         return b.updatedAt - a.updatedAt
       })
-  }, [entries, pinnedOnly, activeCategory, activeSubtype, query])
+  }, [libraryEntries, pinnedOnly, activeCategory, activeSubtype, query])
 
   const handleCopy = async (entry: HarnessEntry) => {
     try {
@@ -253,6 +299,30 @@ export function LibraryWorkspace() {
       ? CATEGORY_META[activeCategory].description
       : "Save, organize, copy, and export system prompts, personas, workflows, skills, AGENTS.md rules, and MCP setups."
 
+  const createButtonLabel = pinnedOnly
+    ? "New Pinned Entry"
+    : activeSubtype && SUBTYPE_LABELS[activeSubtype]
+      ? `New ${SUBTYPE_LABELS[activeSubtype]}`
+      : activeCategory === "rule"
+        ? "New Rule"
+        : activeCategory === "setup"
+          ? "New Setup"
+          : activeCategory === "snippet"
+            ? "New Snippet"
+            : activeCategory === "instruction"
+              ? "New Instruction"
+              : "New Entry"
+
+  const handleOpenSectionCreate = () => {
+    openCreateDialog({
+      category: activeCategory ?? "instruction",
+      subtype: activeSubtype ?? undefined,
+      lockCategory: Boolean(activeCategory),
+      lockSubtype: Boolean(activeSubtype),
+      defaultPinned: pinnedOnly,
+    })
+  }
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
@@ -294,12 +364,9 @@ export function LibraryWorkspace() {
             <DownloadIcon data-icon="inline-start" />
             Export JSON
           </Button>
-          <Button
-            size="sm"
-            onClick={() => openCreateDialog(activeCategory ?? "instruction")}
-          >
+          <Button size="sm" onClick={handleOpenSectionCreate}>
             <PlusIcon data-icon="inline-start" />
-            Save Entry
+            {createButtonLabel}
           </Button>
         </div>
       </div>
@@ -455,14 +522,9 @@ export function LibraryWorkspace() {
               </p>
             </div>
             <div className="flex flex-wrap gap-2 pt-1">
-              <Button
-                size="sm"
-                onClick={() =>
-                  openCreateDialog(activeCategory ?? "instruction")
-                }
-              >
+              <Button size="sm" onClick={handleOpenSectionCreate}>
                 <PlusIcon data-icon="inline-start" />
-                Save New Entry
+                {createButtonLabel}
               </Button>
               {entries.length === 0 && (
                 <Button
@@ -665,132 +727,255 @@ export function LibraryWorkspace() {
       >
         <SheetContent
           side="right"
-          className="h-dvh w-full overflow-hidden sm:w-[90vw] data-[side=right]:sm:max-w-3xl"
+          className="h-dvh w-[calc(100vw-1rem)] max-w-none overflow-hidden sm:w-[calc(100vw-3rem)] data-[side=right]:sm:max-w-[calc(100vw-3rem)]"
         >
-          {selectedEntry && (
-            <>
-              <SheetHeader className="shrink-0 border-b">
-                <div className="flex flex-wrap items-center gap-1.5 pr-8">
-                  <Badge variant="secondary">
-                    {CATEGORY_META[selectedEntry.category].shortLabel}
-                  </Badge>
-                  <Badge variant="outline">
-                    {SUBTYPE_LABELS[selectedEntry.subtype] ??
-                      selectedEntry.subtype}
-                  </Badge>
-                  {selectedEntry.fileName && (
-                    <Badge variant="outline" className="font-mono text-[11px]">
-                      <FileCode2Icon className="size-3" />
-                      {selectedEntry.fileName}
-                    </Badge>
-                  )}
-                </div>
-                <SheetTitle className="pt-1 text-xl">
-                  {selectedEntry.title}
-                </SheetTitle>
-                <SheetDescription className="text-sm leading-relaxed">
-                  {selectedEntry.summary}
-                </SheetDescription>
-              </SheetHeader>
+          {selectedEntry &&
+            (() => {
+              const lines = countLines(selectedEntry.content)
+              const words = countWords(selectedEntry.content)
+              const chars = selectedEntry.content.length
+              const headings =
+                selectedEntry.format === "markdown"
+                  ? extractMarkdownHeadings(selectedEntry.content)
+                  : []
+              const updatedLabel = formatUpdatedDate(selectedEntry.updatedAt)
 
-              <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
-                <div className="space-y-5">
-                  {(selectedEntry.targetTools.length > 0 ||
-                    selectedEntry.tags.length > 0) && (
-                    <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-                      {selectedEntry.targetTools.length > 0 && (
-                        <div className="space-y-1.5">
-                          <p className="text-xs font-medium text-muted-foreground">
-                            Target AI Tools
-                          </p>
-                          <div className="flex flex-wrap gap-1.5">
-                            {selectedEntry.targetTools.map((tool) => (
-                              <Badge key={tool} variant="outline">
-                                {tool}
-                              </Badge>
-                            ))}
+              return (
+                <>
+                  <SheetHeader className="shrink-0 border-b px-6 py-4 pr-14">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <Badge variant="secondary">
+                        {CATEGORY_META[selectedEntry.category].shortLabel}
+                      </Badge>
+                      <Badge variant="outline">
+                        {SUBTYPE_LABELS[selectedEntry.subtype] ??
+                          selectedEntry.subtype}
+                      </Badge>
+                      {selectedEntry.fileName && (
+                        <Badge
+                          variant="outline"
+                          className="font-mono text-[11px]"
+                        >
+                          <FileCode2Icon className="size-3" />
+                          {selectedEntry.fileName}
+                        </Badge>
+                      )}
+                      <Badge variant="outline" className="text-[11px]">
+                        {lines} lines · {words} words
+                      </Badge>
+                    </div>
+                    <SheetTitle className="pt-1 text-xl">
+                      {selectedEntry.title}
+                    </SheetTitle>
+                    <SheetDescription className="text-sm leading-relaxed">
+                      {selectedEntry.summary}
+                    </SheetDescription>
+                  </SheetHeader>
+
+                  {/* Clean 2-Column Reader Body */}
+                  <div className="grid min-h-0 flex-1 grid-cols-1 divide-y overflow-hidden lg:grid-cols-[290px_1fr] lg:divide-x lg:divide-y-0">
+                    {/* Left Metadata & Outline Pane */}
+                    <div className="min-h-0 space-y-5 overflow-y-auto bg-muted/15 px-5 py-5">
+                      <div className="space-y-2.5">
+                        <p className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                          Details
+                        </p>
+                        <dl className="space-y-2 rounded-xl border bg-card/70 p-3.5 text-xs">
+                          <div className="flex items-center justify-between gap-2">
+                            <dt className="text-muted-foreground">Section</dt>
+                            <dd className="font-medium text-foreground">
+                              {CATEGORY_META[selectedEntry.category].shortLabel}
+                            </dd>
                           </div>
-                        </div>
+                          <div className="flex items-center justify-between gap-2">
+                            <dt className="text-muted-foreground">Type</dt>
+                            <dd className="font-medium text-foreground">
+                              {SUBTYPE_LABELS[selectedEntry.subtype] ??
+                                selectedEntry.subtype}
+                            </dd>
+                          </div>
+                          <div className="flex items-center justify-between gap-2">
+                            <dt className="text-muted-foreground">Format</dt>
+                            <dd className="font-mono text-[11px] font-medium text-foreground uppercase">
+                              {selectedEntry.format}
+                            </dd>
+                          </div>
+                          {selectedEntry.fileName && (
+                            <div className="flex items-center justify-between gap-2">
+                              <dt className="text-muted-foreground">File</dt>
+                              <dd className="truncate font-mono text-[11px] font-medium text-foreground">
+                                {selectedEntry.fileName}
+                              </dd>
+                            </div>
+                          )}
+                          <div className="flex items-center justify-between gap-2">
+                            <dt className="text-muted-foreground">Size</dt>
+                            <dd className="font-medium text-foreground">
+                              {lines}L · {words}W · {chars}c
+                            </dd>
+                          </div>
+                          {updatedLabel && (
+                            <div className="flex items-center justify-between gap-2">
+                              <dt className="text-muted-foreground">Updated</dt>
+                              <dd className="font-medium text-foreground">
+                                {updatedLabel}
+                              </dd>
+                            </div>
+                          )}
+                        </dl>
+
+                        <Button
+                          size="xs"
+                          variant={selectedEntry.pinned ? "secondary" : "outline"}
+                          className="w-full"
+                          onClick={() => void togglePin(selectedEntry._id)}
+                        >
+                          <PinIcon
+                            data-icon="inline-start"
+                            className={
+                              selectedEntry.pinned ? "fill-primary text-primary" : ""
+                            }
+                          />
+                          {selectedEntry.pinned
+                            ? "Pinned in Quick Access"
+                            : "Pin to Quick Access"}
+                        </Button>
+                      </div>
+
+                      {selectedEntry.targetTools.length > 0 && (
+                        <>
+                          <Separator />
+                          <div className="space-y-2">
+                            <p className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                              Target AI Tools
+                            </p>
+                            <div className="flex flex-wrap gap-1.5">
+                              {selectedEntry.targetTools.map((tool) => (
+                                <Badge
+                                  key={tool}
+                                  variant="outline"
+                                  className="bg-background text-[11px]"
+                                >
+                                  {tool}
+                                </Badge>
+                              ))}
+                            </div>
+                          </div>
+                        </>
                       )}
 
                       {selectedEntry.tags.length > 0 && (
-                        <div className="space-y-1.5">
-                          <p className="text-xs font-medium text-muted-foreground">
-                            Tags
-                          </p>
-                          <div className="flex flex-wrap gap-1.5">
-                            {selectedEntry.tags.map((tag) => (
-                              <Badge key={tag} variant="secondary">
-                                #{tag}
-                              </Badge>
-                            ))}
+                        <>
+                          <Separator />
+                          <div className="space-y-2">
+                            <p className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                              Tags
+                            </p>
+                            <div className="flex flex-wrap gap-1.5">
+                              {selectedEntry.tags.map((tag) => (
+                                <Badge
+                                  key={tag}
+                                  variant="secondary"
+                                  className="text-[11px]"
+                                >
+                                  #{tag}
+                                </Badge>
+                              ))}
+                            </div>
                           </div>
-                        </div>
+                        </>
+                      )}
+
+                      {headings.length > 0 && (
+                        <>
+                          <Separator />
+                          <div className="space-y-2">
+                            <p className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                              Outline
+                            </p>
+                            <ul className="space-y-1.5 text-xs">
+                              {headings.map((h, idx) => (
+                                <li
+                                  key={`${h.text}-${idx}`}
+                                  className={
+                                    h.level === 1
+                                      ? "font-medium text-foreground"
+                                      : h.level === 2
+                                        ? "pl-2.5 text-muted-foreground"
+                                        : "pl-5 text-[11px] text-muted-foreground"
+                                  }
+                                >
+                                  {h.text}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        </>
                       )}
                     </div>
-                  )}
 
-                  <Separator />
+                    {/* Right Spacious Reading Pane */}
+                    <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
+                      <EntryContentViewer
+                        key={selectedEntry._id}
+                        content={selectedEntry.content}
+                        format={selectedEntry.format}
+                      />
+                    </div>
+                  </div>
 
-                  <EntryContentViewer
-                    key={selectedEntry._id}
-                    content={selectedEntry.content}
-                    format={selectedEntry.format}
-                  />
-                </div>
-              </div>
-
-              <SheetFooter className="shrink-0 flex-row flex-wrap items-center justify-between gap-2 border-t">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Button
-                    size="sm"
-                    onClick={() => void handleCopy(selectedEntry)}
-                  >
-                    <CopyIcon data-icon="inline-start" />
-                    Copy Content
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => {
-                      downloadTextFile(
-                        getDownloadFilename(selectedEntry),
-                        selectedEntry.content
-                      )
-                      toast.success(
-                        `Downloaded ${getDownloadFilename(selectedEntry)}`
-                      )
-                    }}
-                  >
-                    <DownloadIcon data-icon="inline-start" />
-                    Download
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => {
-                      openEditDialog(selectedEntry)
-                      setSelectedEntryId(null)
-                    }}
-                  >
-                    <PencilIcon data-icon="inline-start" />
-                    Edit
-                  </Button>
-                </div>
-                <Button
-                  size="sm"
-                  variant="destructive"
-                  onClick={() => {
-                    void deleteEntry(selectedEntry._id)
-                    setSelectedEntryId(null)
-                  }}
-                >
-                  <Trash2Icon data-icon="inline-start" />
-                  Delete
-                </Button>
-              </SheetFooter>
-            </>
-          )}
+                  <SheetFooter className="shrink-0 flex-row flex-wrap items-center justify-between gap-2 border-t px-6 py-4">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Button
+                        size="sm"
+                        onClick={() => void handleCopy(selectedEntry)}
+                      >
+                        <CopyIcon data-icon="inline-start" />
+                        Copy Content
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          downloadTextFile(
+                            getDownloadFilename(selectedEntry),
+                            selectedEntry.content
+                          )
+                          toast.success(
+                            `Downloaded ${getDownloadFilename(selectedEntry)}`
+                          )
+                        }}
+                      >
+                        <DownloadIcon data-icon="inline-start" />
+                        Download
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          openEditDialog(selectedEntry)
+                          setSelectedEntryId(null)
+                        }}
+                      >
+                        <PencilIcon data-icon="inline-start" />
+                        Edit
+                      </Button>
+                    </div>
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      onClick={() => {
+                        void deleteEntry(selectedEntry._id)
+                        setSelectedEntryId(null)
+                      }}
+                    >
+                      <Trash2Icon data-icon="inline-start" />
+                      Delete
+                    </Button>
+                  </SheetFooter>
+                </>
+              )
+            })()}
         </SheetContent>
       </Sheet>
     </div>

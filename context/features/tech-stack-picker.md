@@ -1,6 +1,8 @@
 # Feature: Tech Stack Picker & Prompt Generator (`/stacks`)
 
 - **Status:** Shipped
+- **Created:** 12-04-2026 02:16 AM (git)
+- **Implemented:** 12-04-2026 02:16 AM (git) - Stack Template CRUD follow-up uncommitted
 - **Relevant Context:**
   - [x] [`context/architecture.md`](../architecture.md)
   - [x] [`context/ui-guidelines.md`](../ui-guidelines.md)

@@ -24,6 +24,7 @@ This project is configured in `components.json` with `"style": "base-maia"`, `"b
     Configure Convex
   </Button>
   ```
+- **`SelectValue` labels in Base UI:** `<SelectValue />` renders the raw `value` string unless passed explicit children. Always render the human-readable label inside `<SelectValue>{label}</SelectValue>`.
 - **`SidebarMenuButton` + `tooltip` + interactive trigger:**
   When `SidebarMenuButton` receives `tooltip`, it wraps its `render` prop inside `<TooltipTrigger>`. Pass `render={<CollapsibleTrigger />}` **into** `SidebarMenuButton` (not `SidebarMenuButton` into `CollapsibleTrigger`).
 - **Adding new components:**
@@ -52,3 +53,21 @@ This project is configured in `components.json` with `"style": "base-maia"`, `"b
 - **Default to Server Components:** Keep `app/**/page.tsx` and `app/layout.tsx` as Server Components; add `"use client"` only to interactive leaf/client components.
 - **`<React.Suspense>` around `useSearchParams()`:** Any Client Component calling `useSearchParams()` (`AppSidebar`, `SiteHeader`, `LibraryWorkspace`) **must** be wrapped in `<React.Suspense>` so `npm.cmd run build` static prerendering succeeds cleanly.
 - **Toast notifications:** Global `<Toaster />` (`sonner`) is already mounted in `app/layout.tsx`; call `toast(...)`, `toast.success(...)`, `toast.info(...)`, or `toast.error(...)` from client components.
+
+---
+
+## 4. UI/UX Cleanliness & Modal Standards
+
+Follow these UX guardrails across all pages and future features:
+
+1. **Single Primary CTA per View (Zero Redundant Create Buttons):**
+   - Keep the sidebar dedicated to navigation and status, and the top bar dedicated to breadcrumbs, backend status, and theme controls.
+   - Place **one** clear, context-aware primary action button in the page header toolbar (e.g. `+ New Rule`, `+ New Skill`, `+ New Template`) rather than repeating generic `+ New Entry` buttons in multiple chrome areas.
+2. **Section-Specific Create Modals:**
+   - Scope every create modal to the active sidebar view: show a destination badge + icon (e.g. `Adding to Rules & Guardrails`), hide redundant Category/Type pickers when already inside that section, provide tailored placeholders & default filenames, and offer a 1-click starter boilerplate button.
+3. **Spacious, Multi-Column Detail & CRUD Modals:**
+   - For content-heavy detail viewers or builders (Markdown prompts, stack templates, configs), avoid cramped narrow dialogs. Use wide or near-fullscreen minimal-margin layouts (`w-[calc(100vw-1.5rem)] h-[calc(100dvh-1.5rem)]`) split into 2–3 independently scrollable columns with pinned header and footer actions.
+   - Make long prompts, instructions, and CLI commands directly editable inline (**Readable / Edit / Raw** tabs) with a 1-click reset to auto-generated.
+4. **Readable Content Previews:**
+   - Strip noisy boilerplate (such as YAML frontmatter `---`) from card preview excerpts, use legible contrast (`text-foreground/85`), render formatted Markdown in detail views alongside Raw source, and offer clean Grid/List switching where appropriate.
+   - Keep directory routes (like `/stacks`) focused on a clean scannable list/grid and move dense forms or detail workbenches into dedicated modals.

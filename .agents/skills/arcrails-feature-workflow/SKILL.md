@@ -10,7 +10,15 @@ description: >-
 
 # ArcRails Feature Delivery Workflow
 
-Follow this 5-step procedure to scope, implement, verify, and document any new feature or major change in ArcRails while keeping the `context/` hub strictly in sync.
+Follow this procedure to scope, implement, verify, and document any new feature or major change in ArcRails while keeping the `context/` hub strictly in sync.
+
+Timestamp format: `MM-DD-YYYY hh:mm AM/PM` (real local time).
+
+## 0. Resume Check (always first)
+
+1. Read [`context/current-feature.md`](../../../context/current-feature.md).
+2. If `Status` is not `Idle`, read its **Files Touched** and **Relevant Context**, then continue from **Next Step** without redoing checked items. Append `<timestamp> - Resumed by <agent>` to its Session Log.
+3. If `Idle`, continue with Step 1.
 
 ## 1. Context Discovery
 
@@ -28,8 +36,13 @@ For non-trivial features or multi-file changes:
 
 1. Copy [`context/features/_template.md`](../../../context/features/_template.md) to `context/features/<feature-slug>.md`.
 2. Fill in **Goal & User Value**, **Scope**, **Data Model & Convex Changes**, **UI & Route Changes**, and **Acceptance Criteria**.
-3. Set `Status: In Progress` in the new spec and register it under **In Progress** in [`context/features/INDEX.md`](../../../context/features/INDEX.md).
-4. Clarify ambiguous product or data-model decisions with the user before writing code.
+3. Set `Status: In Progress`, **Created**, and **Started** timestamps in the new spec, register it under **In Progress** in [`context/features/INDEX.md`](../../../context/features/INDEX.md) with the same timestamps, and add a Change Log line.
+4. Fill [`context/current-feature.md`](../../../context/current-feature.md): Status, feature + spec link, goal, checklist (from the spec's Task Breakdown), Next Step, relevant context.
+5. Clarify ambiguous product or data-model decisions with the user before writing code.
+
+### Checkpoints during implementation
+
+Update `context/current-feature.md` (checklist, **Next Step**, **Files Touched**, **Last Updated**, Session Log) after each completed checklist item, before long-running commands, when blocked, and before stopping. **Next Step** must let a fresh agent with no chat history continue.
 
 ## 3. Implementation Pre-Flight
 
@@ -62,6 +75,7 @@ ArcRails uses a two-tier verification flow so nothing runs redundantly:
 
 Before reporting completion:
 
-1. Check off acceptance criteria and set `Status: Shipped` in `context/features/<feature-slug>.md`.
-2. Move the feature from **In Progress** to **Shipped** in [`context/features/INDEX.md`](../../../context/features/INDEX.md).
-3. Update any affected `context/*.md` files (`architecture.md`, `ui-guidelines.md`, `convex-backend.md`, `workflows.md`) in the same change so repository context never drifts.
+1. Check off acceptance criteria, set `Status: Shipped`, and record the **Implemented** timestamp in `context/features/<feature-slug>.md`.
+2. Move the feature from **In Progress** to **Shipped** in [`context/features/INDEX.md`](../../../context/features/INDEX.md) with the **Implemented** timestamp and add a Change Log line.
+3. Update any affected `context/*.md` files (`architecture.md`, `ui-guidelines.md`, `convex-backend.md`, `tech-stack.md`, `ai-rules.md`, `workflows.md`) in the same change so repository context never drifts.
+4. Reset [`context/current-feature.md`](../../../context/current-feature.md) to `Status: Idle` (keep the template structure).
