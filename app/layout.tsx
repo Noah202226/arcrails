@@ -37,6 +37,11 @@ export const metadata: Metadata = {
   },
   description:
     "Save and organize AI system prompts, personas, workflows, skills, AGENTS.md rules, MCP setups, and snippets backed by Convex Cloud or Self-Hosted Convex.",
+  icons: {
+    icon: [{ url: "/arcrails-app-icon.svg", type: "image/svg+xml" }],
+    shortcut: ["/arcrails-app-icon.svg"],
+    apple: [{ url: "/arcrails-app-icon.svg", type: "image/svg+xml" }],
+  },
 }
 
 export default function RootLayout({

@@ -55,7 +55,8 @@ ThemeProvider (next-themes + "D" dark-mode hotkey)
 
 | Path | Responsibility |
 | --- | --- |
-| `app/layout.tsx` | Root shell, `Inter` & `Geist_Mono` fonts, metadata, global providers, `<Suspense>` wrappers |
+| `app/layout.tsx` | Root shell, `Inter` & `Geist_Mono` fonts, metadata/icons, global providers, `<Suspense>` wrappers |
+| `app/icon.svg` / `app/manifest.ts` | ArcRails SVG app icon (favicon) and PWA Web App Manifest (`/manifest.webmanifest`) |
 | `app/page.tsx` | Main library route rendering `<LibraryWorkspace />` inside `<Suspense>` |
 | `app/stacks/page.tsx` | Dedicated Tech Stack Builder route rendering `<StackBuilder />` |
 | `app/guides/page.tsx` | Dedicated Client Usage Guides route rendering `<ClientGuidesWorkspace />` |

@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import Image from "next/image"
 import Link from "next/link"
 import { usePathname, useSearchParams } from "next/navigation"
 import {
@@ -9,7 +10,6 @@ import {
   ChevronRightIcon,
   CloudIcon,
   Code2Icon,
-  CompassIcon,
   DatabaseIcon,
   FileCode2Icon,
   GitBranchIcon,
@@ -151,12 +151,19 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" render={<Link href="/" />}>
-              <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                <CompassIcon className="size-4" />
-              </div>
-              <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-semibold">ArcRails</span>
-                <span className="truncate text-xs text-muted-foreground">
+              <Image
+                src="/arcrails-app-icon.svg"
+                alt="ArcRails"
+                width={32}
+                height={32}
+                priority
+                className="size-8 shrink-0 rounded-lg shadow-xs"
+              />
+              <div className="grid flex-1 text-left leading-tight">
+                <span className="truncate text-sm font-bold tracking-tight">
+                  ArcRails
+                </span>
+                <span className="truncate text-[10px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
                   AI Harness Vault
                 </span>
               </div>

@@ -1,3 +1,7 @@
+<p align="left">
+  <img src="./public/arcrails-logo.svg" alt="ArcRails — AI Harness Vault" width="280" />
+</p>
+
 # ArcRails
 
 **AI Harnessing, Rules & Instructions Vault** — save, organize, copy, and export system prompts, personas, workflows, skills (`SKILL.md`), project rules (`AGENTS.md`, `CLAUDE.md`, `.cursorrules`), MCP setups, and reusable snippets.
