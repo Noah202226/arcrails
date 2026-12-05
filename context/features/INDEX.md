@@ -21,6 +21,7 @@ Use this index to see what ArcRails already supports, what is actively being bui
 | 8 | **AI Harness Context v2** | Added `ai-rules.md`, `tech-stack.md`, `ai-interaction.md`, `current-feature.md` resume tracker, timestamped feature index, and resume-aware feature workflow skill | 12-04-2026 02:22 PM | 12-04-2026 02:30 PM | `AGENTS.md`, `context/ai-rules.md`, `context/tech-stack.md`, `context/ai-interaction.md`, `context/current-feature.md`, `context/features/*`, `.agents/skills/arcrails-feature-workflow/SKILL.md` | - |
 | 9 | **Self-Hosted Fonts** | Inter + Geist Mono bundled as variable `.woff2` in `app/fonts/` via `next/font/local`, so `next build` works offline / behind proxies | 12-04-2026 02:48 PM | 12-04-2026 02:50 PM | `app/layout.tsx`, `app/fonts/*` | - |
 | 10 | **Entry Visual Guides** | Side-by-side Before/After Setup cards, native step-by-step Project Impact Flowchart (with auto-infer from Markdown `##` headings), client-side Mermaid diagram support, and 2-tab Create/Edit modal across all entry types | 12-04-2026 03:22 PM | 12-04-2026 03:26 PM | `components/entry-visual-guide.tsx`, `components/mermaid-diagram.tsx`, `components/entry-content-viewer.tsx`, `components/entry-dialog.tsx`, `convex/schema.ts`, `lib/types.ts` | [spec](entry-visual-guide.md) |
+| 11 | **Client Usage Guides (`/guides`)** | Dedicated Convex-backed directory of reusable client app instructions (PWA install, login, troubleshooting, offline/backup) with live `{{App Name}}`/`{{App URL}}`/`{{Support Contact}}` quick-fill, Copy for Chat/Email & Markdown, and Print/Save as PDF | 12-05-2026 10:18 AM | 12-05-2026 10:22 AM | `app/guides/page.tsx`, `components/client-guides-workspace.tsx`, `components/client-guide-dialog.tsx`, `lib/client-guides.ts` | [spec](client-guides.md) |
 
 ---
 
@@ -49,6 +50,7 @@ Create a spec from [`_template.md`](_template.md) before implementing any of the
 
 Newest first. Format: `<timestamp> - <feature> - <Created | Started | Shipped | Updated> - <note>`
 
+- 12-05-2026 10:22 AM - Client Usage Guides (`/guides`) - Shipped - Dedicated client guides workspace with live placeholders, Plain Text/Markdown copy, Print/PDF export, and 4 starter guides
 - 12-04-2026 03:26 PM - Entry Visual Guides - Shipped - Before/After Setup, Project Impact Flowchart, and Mermaid support across all entry types
 - 12-04-2026 02:50 PM - Self-Hosted Fonts - Shipped - Replaced `next/font/google` with bundled `next/font/local` to fix offline build failures
 - 12-04-2026 02:30 PM - AI Harness Context v2 - Shipped - New context files, resume tracker, timestamped index

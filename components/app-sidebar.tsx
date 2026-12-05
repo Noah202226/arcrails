@@ -4,6 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { usePathname, useSearchParams } from "next/navigation"
 import {
+  BookOpenCheckIcon,
   BotIcon,
   ChevronRightIcon,
   CloudIcon,
@@ -24,6 +25,7 @@ import {
 
 import { useConvexConnection } from "@/components/convex-client-provider"
 import { useEntries } from "@/components/entries-provider"
+import { CLIENT_GUIDE_TAG } from "@/lib/client-guides"
 import {
   Collapsible,
   CollapsibleContent,
@@ -87,9 +89,14 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     let setup = 0
     let snippet = 0
     let stackTemplates = 0
+    let clientGuides = 0
     for (const entry of entries) {
       if (entry.tags.includes("stack-template")) {
         stackTemplates++
+        continue
+      }
+      if (entry.tags.includes(CLIENT_GUIDE_TAG)) {
+        clientGuides++
         continue
       }
       total++
@@ -107,6 +114,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       setup,
       snippet,
       stackTemplates,
+      clientGuides,
     }
   }, [entries])
 
@@ -297,6 +305,19 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               </SidebarMenuButton>
               {counts.stackTemplates > 0 && (
                 <SidebarMenuBadge>{counts.stackTemplates}</SidebarMenuBadge>
+              )}
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                tooltip="Client Usage Guides"
+                isActive={pathname === "/guides"}
+                render={<Link href="/guides" />}
+              >
+                <BookOpenCheckIcon />
+                <span>Client Guides</span>
+              </SidebarMenuButton>
+              {counts.clientGuides > 0 && (
+                <SidebarMenuBadge>{counts.clientGuides}</SidebarMenuBadge>
               )}
             </SidebarMenuItem>
           </SidebarMenu>

@@ -61,6 +61,7 @@ export function SiteHeader() {
 
   const isConvexSettings = pathname === "/settings/convex"
   const isStackBuilder = pathname === "/stacks"
+  const isClientGuides = pathname === "/guides"
 
   return (
     <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between gap-2 border-b bg-background/95 px-4 backdrop-blur-md transition-[width,height] ease-linear supports-[backdrop-filter]:bg-background/80 group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 md:rounded-t-xl">
@@ -86,6 +87,10 @@ export function SiteHeader() {
             ) : isStackBuilder ? (
               <BreadcrumbItem>
                 <BreadcrumbPage>Stack Templates</BreadcrumbPage>
+              </BreadcrumbItem>
+            ) : isClientGuides ? (
+              <BreadcrumbItem>
+                <BreadcrumbPage>Client Guides</BreadcrumbPage>
               </BreadcrumbItem>
             ) : pinnedOnly ? (
               <BreadcrumbItem>

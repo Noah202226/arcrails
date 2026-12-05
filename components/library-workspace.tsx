@@ -51,6 +51,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet"
 import { Skeleton } from "@/components/ui/skeleton"
+import { CLIENT_GUIDE_TAG } from "@/lib/client-guides"
 import {
   CATEGORY_META,
   SUBTYPE_LABELS,
@@ -170,7 +171,12 @@ export function LibraryWorkspace() {
   )
 
   const libraryEntries = React.useMemo(
-    () => entries.filter((entry) => !entry.tags.includes("stack-template")),
+    () =>
+      entries.filter(
+        (entry) =>
+          !entry.tags.includes("stack-template") &&
+          !entry.tags.includes(CLIENT_GUIDE_TAG)
+      ),
     [entries]
   )
 
