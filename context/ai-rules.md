@@ -24,10 +24,14 @@ Non-negotiable rules every AI agent must follow when editing ArcRails. Detailed 
 - **Styling:** Tailwind CSS v4 utility classes + `cn()`; no new CSS files unless required.
 - **Formatting:** Prettier (`npm.cmd run format`) with `prettier-plugin-tailwindcss`.
 
-## 3. Windows / Shell
+## 3. Windows / Shell & Workspace Skills
 
 - PowerShell may block `npm.ps1` / `npx.ps1` - always use `npm.cmd`, `npx.cmd`, and `.\node_modules\.bin\*.cmd`.
 - Do not chain with `&&` in Windows PowerShell 5.1; use `;` and check `$LASTEXITCODE`.
+- Use PowerShell `Invoke-WebRequest` instead of `curl.exe` when fetching HTTPS URLs (Windows `curl.exe` can hit Schannel `SEC_E_UNTRUSTED_ROOT`); never disable TLS verification.
+- Use the Windows `py` launcher (`py --version`, `py scripts/search.py ...`) for Python 3 scripts when `python` points to the Microsoft Store alias.
+- When running `convex run` with JSON arguments containing `<`, `>`, or `|`, invoke `node .\node_modules\convex\bin\main.js run ...` with `shell: false` (never through `cmd.exe` shell redirection).
+- Keep third-party skill bundles organized under `.agents/skills/<parent>/companions/` registered via `.agents/skills.json`, and keep `.agents/**` ignored in `eslint.config.mjs`.
 
 ## 4. Secrets Hygiene
 

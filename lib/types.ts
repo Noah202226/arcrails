@@ -419,6 +419,171 @@ git push origin <current-branch>
 - **Never** force-push to \`main\`, amend already-pushed commits unprompted, or disable TLS verification (\`http.sslVerify false\`).`,
   },
   {
+    title: "Frontend Design (Anthropic) Skill (SKILL.md)",
+    category: "instruction",
+    subtype: "skill",
+    summary:
+      "Guidance for distinctive, intentional visual design when building or reshaping UI — replaces generic SaaS defaults with deliberate palette, typography, layout, and copywriting.",
+    fileName: "SKILL.md",
+    format: "markdown",
+    targetTools: ["Antigravity", "Claude Code", "Cursor", "Codex"],
+    tags: ["skill", "frontend-design", "ui-design", "typography", "anthropic"],
+    pinned: true,
+    beforeSetup: `- Interfaces default to generic SaaS cards, uniform radii, and recycled gray/indigo palettes
+- AI UI tells creep in: ALL-CAPS tracked labels, middle-dot metadata strings, trailing \`→\` arrows
+- Design choices feel detached from the product's actual subject matter`,
+    afterSetup: `- Two-pass design workflow: named hex palette + deliberate font pairing + ASCII wireframe + self-critique
+- Boldness spent in one memorable architectural detail while surrounding chrome stays quiet
+- Clean, active-voice, sentence-case microcopy grounded in the real product`,
+    flowchartSteps: [
+      {
+        title: "Ground in Subject Matter",
+        detail: "Identify the product's real domain, audience, and visual materials before choosing colors or fonts",
+        phase: "input",
+      },
+      {
+        title: "Pass 1: Token System & Wireframe",
+        detail: "Define 4–6 named hex colors, deliberate typography roles, and an ASCII layout concept",
+        phase: "action",
+      },
+      {
+        title: "Pass 2: Critique Against AI Tells",
+        detail: "Audit and cut generic defaults (all-caps labels, middle-dot soup, uniform SaaS cards, filler copy)",
+        phase: "check",
+      },
+      {
+        title: "Build with Restraint & Verify",
+        detail: "Implement cohesive theme tokens, crisp hierarchy, and verify light/dark contrast & responsiveness",
+        phase: "output",
+      },
+    ],
+    flowchartMermaid: `flowchart LR
+  A["Ground in Product Subject"] --> B["Pass 1: Palette, Type & Wireframe"]
+  B --> C{"Reads like a<br/>generic default?"}
+  C -->|Yes: Revise| B
+  C -->|No: Distinctive| D["Build UI with Restraint"]
+  D --> E(["Verify Light/Dark & Copy"])`,
+    content: `---
+name: frontend-design
+description: >-
+  Guidance for distinctive, intentional visual design when building new UI or
+  reshaping an existing one. Helps with aesthetic direction, typography, and
+  making choices that don't read as templated defaults.
+---
+
+# Frontend Design (Anthropic)
+
+Source: https://github.com/anthropics/skills/tree/main/skills/frontend-design  
+Antigravity install guide: https://files.antigravityskills.org/install/frontend-design.md
+
+## Install into Any Project (\`.agents/skills/frontend-design/\`)
+\`\`\`powershell
+git clone --depth 1 https://github.com/anthropics/skills "$env:TEMP\\anthropic-skills"
+New-Item -ItemType Directory -Force ".agents\\skills" | Out-Null
+Copy-Item -Recurse -Force "$env:TEMP\\anthropic-skills\\skills\\frontend-design" ".agents\\skills\\frontend-design"
+Remove-Item -Recurse -Force "$env:TEMP\\anthropic-skills"
+\`\`\`
+
+## Core Workflow
+1. **Ground in the subject matter:** Derive color, typography, and layout choices from the product's real domain and brand assets rather than generic templates.
+2. **Pass 1 — Compact design plan:** Specify 4–6 named hex colors, 1–2 deliberate typefaces with clear roles, left/center alignment guidance, and an ASCII layout wireframe.
+3. **Pass 2 — Self-critique before coding:** Strip common AI tells (all-caps tracked eyebrow labels, middle-dot metadata strings, trailing \`→\` suffixes, identical rounded SaaS cards, decorative hover animations).
+4. **Spend boldness in one place:** Let one signature detail carry the identity while keeping everything around it calm, accessible, and legible (< 80ch prose line length, active-voice sentence-case copy).`,
+  },
+  {
+    title: "UI/UX Pro Max Design Intelligence Skill (SKILL.md)",
+    category: "instruction",
+    subtype: "skill",
+    summary:
+      "Searchable offline Python 3 UI/UX database (79 styles, 192 palettes, 74 font pairings, 119 UX guidelines, 22 stacks) with 6 companion skills organized in companions/.",
+    fileName: "SKILL.md",
+    format: "markdown",
+    targetTools: ["Antigravity", "Claude Code", "Cursor", "Codex"],
+    tags: ["skill", "ui-ux", "design-system", "layout", "accessibility", "python"],
+    pinned: true,
+    beforeSetup: `- Guessing spacing scales, responsive grid rules, and WCAG accessibility criteria from memory
+- Inconsistent layout density across dashboards, landing pages, and modals`,
+    afterSetup: `\`\`\`text
+.agents/
+├── skills.json
+└── skills/
+    └── ui-ux-pro-max/
+        ├── SKILL.md
+        ├── scripts/search.py    # Offline Python 3 design intelligence CLI
+        └── companions/          # banner-design, brand, design, design-system, slides, ui-styling
+\`\`\``,
+    flowchartSteps: [
+      {
+        title: "Analyze Product & Stack",
+        detail: "Identify product type, audience, target platform, and detected framework stack",
+        phase: "input",
+      },
+      {
+        title: "Run --design-system",
+        detail: "Query scripts/search.py with optional --variance, --motion, and --density dials",
+        phase: "action",
+      },
+      {
+        title: "Run --domain & --stack",
+        detail: "Fetch targeted UX/accessibility outcomes (--domain ux) and Tailwind/Next.js stack rules",
+        phase: "check",
+      },
+      {
+        title: "Implement & Verify Layout",
+        detail: "Apply @container grids, responsive spacing, keyboard focus, and contrast checks",
+        phase: "output",
+      },
+    ],
+    flowchartMermaid: `flowchart LR
+  A["Analyze Product & Stack"] --> B["py search.py --design-system"]
+  B --> C["Query --domain ux & --stack"]
+  C --> D{"Match verified?"}
+  D -->|No: Narrow query| C
+  D -->|Yes| E["Apply Layout & UX Rules"]
+  E --> F(["Verify Accessibility & Build"])`,
+    content: `---
+name: ui-ux-pro-max
+description: >-
+  UI/UX design intelligence for web, mobile, and desktop. Searchable offline
+  Python 3 database of styles, product palettes, font pairings, UX guidelines,
+  icons, charts, and stack-specific layout rules.
+---
+
+# UI/UX Pro Max
+
+Source: https://github.com/nextlevelbuilder/ui-ux-pro-max-skill  
+Antigravity install guide: https://files.antigravityskills.org/install/ui-ux-pro-max.md
+
+## Install & Organize into Any Project
+\`\`\`powershell
+npm.cmd install -g ui-ux-pro-max-cli
+uipro.cmd init --ai antigravity
+\`\`\`
+
+Keep \`.agents/skills/\` tidy by moving the 6 companion folders (\`banner-design\`, \`brand\`, \`design\`, \`design-system\`, \`slides\`, \`ui-styling\`) into \`.agents/skills/ui-ux-pro-max/companions/\` and registering them in \`.agents/skills.json\`:
+\`\`\`json
+{
+  "entries": [
+    { "path": ".agents/skills/ui-ux-pro-max/companions" }
+  ]
+}
+\`\`\`
+
+## Quick Search Commands (Windows \`py\` Launcher)
+\`\`\`powershell
+# Generate a design system with density/variance dials
+py .agents/skills/ui-ux-pro-max/scripts/search.py "developer workspace dashboard" --design-system --density 7 --variance 5 -p "MyApp"
+
+# Targeted UX & stack queries
+py .agents/skills/ui-ux-pro-max/scripts/search.py "dashboard sidebar layout hierarchy" --domain ux -n 5
+py .agents/skills/ui-ux-pro-max/scripts/search.py "layout responsive grid" --stack html-tailwind -n 5
+\`\`\`
+
+## Notes
+- Requires Python 3 (standard library only, offline). On Windows use \`py\` if \`python\` opens the Microsoft Store alias.
+- Add \`.agents/**\` to \`eslint.config.mjs\` \`globalIgnores\` so third-party companion \`.cjs\` scripts don't trigger app lint errors.`,
+  },
+  {
     title: "Next.js + Convex Workspace Rules",
     category: "rule",
     subtype: "agents-md",
