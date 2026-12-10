@@ -160,11 +160,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 className="size-8 shrink-0 rounded-lg shadow-xs"
               />
               <div className="grid flex-1 text-left leading-tight">
-                <span className="truncate text-sm font-bold tracking-tight">
+                <span className="truncate font-heading text-sm font-semibold tracking-tight text-foreground">
                   ArcRails
                 </span>
-                <span className="truncate text-[10px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
-                  AI Harness Vault
+                <span className="truncate text-[11px] text-muted-foreground">
+                  AI harness vault
                 </span>
               </div>
             </SidebarMenuButton>
@@ -180,6 +180,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               <SidebarMenuButton
                 tooltip="All Library"
                 isActive={pathname === "/" && !activeCategory && !pinnedOnly}
+                className="data-active:border-l-2 data-active:border-l-primary data-active:font-medium"
                 render={<Link href="/" />}
               >
                 <FileCode2Icon />
@@ -192,6 +193,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               <SidebarMenuButton
                 tooltip="Pinned"
                 isActive={pathname === "/" && pinnedOnly}
+                className="data-active:border-l-2 data-active:border-l-primary data-active:font-medium"
                 render={<Link href="/?pinned=1" />}
               >
                 <PinIcon />
@@ -203,7 +205,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </SidebarGroup>
 
         <SidebarGroup>
-          <SidebarGroupLabel>AI Harnessing</SidebarGroupLabel>
+          <SidebarGroupLabel>Harness</SidebarGroupLabel>
           <SidebarMenu>
             <Collapsible
               defaultOpen
@@ -264,6 +266,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               <SidebarMenuButton
                 tooltip="Rules & Guardrails"
                 isActive={pathname === "/" && activeCategory === "rule"}
+                className="data-active:border-l-2 data-active:border-l-primary data-active:font-medium"
                 render={<Link href="/?category=rule" />}
               >
                 <ShieldCheckIcon />
@@ -276,6 +279,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               <SidebarMenuButton
                 tooltip="Harness Setups"
                 isActive={pathname === "/" && activeCategory === "setup"}
+                className="data-active:border-l-2 data-active:border-l-primary data-active:font-medium"
                 render={<Link href="/?category=setup" />}
               >
                 <WrenchIcon />
@@ -288,6 +292,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               <SidebarMenuButton
                 tooltip="Snippets"
                 isActive={pathname === "/" && activeCategory === "snippet"}
+                className="data-active:border-l-2 data-active:border-l-primary data-active:font-medium"
                 render={<Link href="/?category=snippet" />}
               >
                 <Code2Icon />
@@ -299,12 +304,13 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </SidebarGroup>
 
         <SidebarGroup>
-          <SidebarGroupLabel>Builders</SidebarGroupLabel>
+          <SidebarGroupLabel>Delivery</SidebarGroupLabel>
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton
                 tooltip="Stack Templates"
                 isActive={pathname === "/stacks"}
+                className="data-active:border-l-2 data-active:border-l-primary data-active:font-medium"
                 render={<Link href="/stacks" />}
               >
                 <WandSparklesIcon />
@@ -318,6 +324,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               <SidebarMenuButton
                 tooltip="Client Usage Guides"
                 isActive={pathname === "/guides"}
+                className="data-active:border-l-2 data-active:border-l-primary data-active:font-medium"
                 render={<Link href="/guides" />}
               >
                 <BookOpenCheckIcon />
@@ -337,6 +344,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               <SidebarMenuButton
                 tooltip="Convex Server Setup"
                 isActive={pathname === "/settings/convex"}
+                className="data-active:border-l-2 data-active:border-l-primary data-active:font-medium"
                 render={<Link href="/settings/convex" />}
               >
                 <DatabaseIcon />

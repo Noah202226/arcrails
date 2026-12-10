@@ -52,6 +52,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useSearchShortcut } from "@/hooks/use-search-shortcut"
 import {
   CLIENT_GUIDE_TAG,
   DEFAULT_CLIENT_FILL,
@@ -178,6 +179,8 @@ export function ClientGuidesWorkspace() {
     null
   )
   const [seeding, setSeeding] = React.useState(false)
+  const searchInputRef = React.useRef<HTMLInputElement>(null)
+  useSearchShortcut(searchInputRef)
 
   // Local dialog state for ClientGuideDialog
   const [dialogOpen, setDialogOpen] = React.useState(false)
@@ -319,7 +322,7 @@ export function ClientGuidesWorkspace() {
   return (
     <div className="flex flex-col gap-6">
       {/* Header Toolbar (Single Primary CTA) */}
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+      <div className="flex flex-col gap-4 border-b pb-5 lg:flex-row lg:items-start lg:justify-between">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-semibold tracking-tight">
@@ -330,7 +333,7 @@ export function ClientGuidesWorkspace() {
               {filteredGuides.length === 1 ? "guide" : "guides"}
             </Badge>
           </div>
-          <p className="text-sm text-muted-foreground">
+          <p className="max-w-2xl text-sm text-muted-foreground">
             Reusable step-by-step instructions to hand off to your clients (PWA installation, sign-in, troubleshooting, backups). Fill in their app details once to copy or print as PDF.
           </p>
         </div>
@@ -355,23 +358,23 @@ export function ClientGuidesWorkspace() {
       </div>
 
       {/* Live Client Quick-Fill Bar */}
-      <Card size="sm" className="border-primary/20 bg-primary/[0.03]">
+      <Card size="sm" className="rounded-lg border-l-2 border-l-primary bg-card">
         <CardContent className="space-y-3 pt-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <BookOpenCheckIcon className="size-4 text-primary" />
-              <span className="text-xs font-semibold tracking-wide text-foreground uppercase">
-                Client App Quick-Fill
+              <span className="font-heading text-xs font-semibold text-foreground">
+                Client app quick-fill
               </span>
               <span className="hidden text-xs text-muted-foreground sm:inline">
-                — Automatically fills{" "}
+                Fills{" "}
                 <code className="font-mono text-[11px]">{"{{App Name}}"}</code>,{" "}
                 <code className="font-mono text-[11px]">{"{{App URL}}"}</code>,
                 and{" "}
                 <code className="font-mono text-[11px]">
                   {"{{Support Contact}}"}
                 </code>{" "}
-                when previewing, copying, or printing.
+                live across previews, copies, and PDFs.
               </span>
             </div>
             {hasFillValues && (
@@ -424,19 +427,32 @@ export function ClientGuidesWorkspace() {
         </CardContent>
       </Card>
 
-      {/* Search, Topic Filters & View Toggle */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-1 flex-wrap items-center gap-2">
-          <div className="relative w-full sm:max-w-xs">
-            <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search client guides..."
-              className="pl-8 text-sm"
-            />
-          </div>
+      {/* Unified Command Bar */}
+      <div className="flex flex-col gap-3 rounded-lg border bg-card p-2.5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="relative w-full lg:max-w-sm">
+          <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            ref={searchInputRef}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                setQuery("")
+                e.currentTarget.blur()
+              }
+            }}
+            placeholder="Search client guides..."
+            className="bg-background pr-10 pl-8 text-sm"
+          />
+          <kbd
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 right-2.5 hidden -translate-y-1/2 rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground sm:inline-block"
+          >
+            /
+          </kbd>
+        </div>
 
+        <div className="flex flex-wrap items-center justify-between gap-2 lg:justify-end">
           <div className="flex flex-wrap items-center gap-1.5">
             <Button
               type="button"
@@ -458,35 +474,46 @@ export function ClientGuidesWorkspace() {
               </Button>
             ))}
           </div>
-        </div>
 
-        <div className="flex items-center gap-1 self-end sm:self-auto">
-          <Button
-            type="button"
-            size="icon-xs"
-            variant={viewMode === "grid" ? "secondary" : "ghost"}
-            aria-label="Grid view"
-            onClick={() => setViewMode("grid")}
+          <Separator
+            orientation="vertical"
+            className="hidden data-vertical:h-5 data-vertical:self-center sm:block"
+          />
+
+          <div
+            className="inline-flex items-center rounded-md border border-border bg-muted/50 p-0.5"
+            role="group"
+            aria-label="Client guides view mode"
           >
-            <LayoutGridIcon />
-          </Button>
-          <Button
-            type="button"
-            size="icon-xs"
-            variant={viewMode === "list" ? "secondary" : "ghost"}
-            aria-label="List view"
-            onClick={() => setViewMode("list")}
-          >
-            <ListIcon />
-          </Button>
+            <Button
+              type="button"
+              size="icon-xs"
+              variant={viewMode === "grid" ? "secondary" : "ghost"}
+              aria-label="Grid view"
+              aria-pressed={viewMode === "grid"}
+              onClick={() => setViewMode("grid")}
+            >
+              <LayoutGridIcon />
+            </Button>
+            <Button
+              type="button"
+              size="icon-xs"
+              variant={viewMode === "list" ? "secondary" : "ghost"}
+              aria-label="List view"
+              aria-pressed={viewMode === "list"}
+              onClick={() => setViewMode("list")}
+            >
+              <ListIcon />
+            </Button>
+          </div>
         </div>
       </div>
 
       {/* Guide Directory */}
       {isLoading ? (
-        <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+        <div className="grid gap-4 @2xl:grid-cols-2 @5xl:grid-cols-3">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-56 rounded-2xl" />
+            <Skeleton key={i} className="h-56 rounded-lg" />
           ))}
         </div>
       ) : filteredGuides.length === 0 ? (
@@ -533,7 +560,7 @@ export function ClientGuidesWorkspace() {
         <div
           className={
             viewMode === "grid"
-              ? "grid gap-4 md:grid-cols-2 2xl:grid-cols-3"
+              ? "grid gap-4 @2xl:grid-cols-2 @5xl:grid-cols-3"
               : "flex flex-col gap-4"
           }
         >
@@ -562,7 +589,9 @@ export function ClientGuidesWorkspace() {
               <Card
                 key={guide._id}
                 size="sm"
-                className="flex flex-col justify-between transition-shadow hover:shadow-sm"
+                className={`flex flex-col justify-between rounded-lg transition-colors hover:border-primary/40 ${
+                  guide.pinned ? "border-l-2 border-l-primary" : ""
+                }`}
               >
                 <CardHeader>
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -619,7 +648,7 @@ export function ClientGuidesWorkspace() {
                   <button
                     type="button"
                     onClick={() => setSelectedGuideId(guide._id)}
-                    className="group relative block w-full overflow-hidden rounded-xl border border-border/80 bg-muted/35 p-3.5 text-left transition-colors hover:border-primary/40 hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    className="group relative block w-full overflow-hidden rounded-md border border-border/80 bg-muted/50 p-3.5 text-left transition-colors hover:border-primary/40 hover:bg-muted/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                   >
                     <pre
                       className={
@@ -632,7 +661,7 @@ export function ClientGuidesWorkspace() {
                     </pre>
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-end bg-gradient-to-t from-card/95 via-card/70 to-transparent px-3 pt-6 pb-2">
                       <span className="text-[11px] font-medium text-primary opacity-80 transition-opacity group-hover:opacity-100">
-                        Open guide &amp; PDF preview →
+                        Open guide &amp; PDF
                       </span>
                     </div>
                   </button>
@@ -785,12 +814,12 @@ export function ClientGuidesWorkspace() {
 
                   <div className="grid min-h-0 flex-1 grid-cols-1 divide-y overflow-hidden lg:grid-cols-[270px_1fr] lg:divide-x lg:divide-y-0">
                     {/* Left Client Personalization Pane */}
-                    <div className="min-h-0 space-y-5 overflow-y-auto bg-muted/15 px-5 py-5">
+                    <div className="min-h-0 space-y-5 overflow-y-auto bg-muted/20 px-5 py-5">
                       <div className="space-y-2.5">
-                        <p className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                          Personalize for Client
+                        <p className="text-xs font-medium text-muted-foreground">
+                          Personalize for client
                         </p>
-                        <div className="space-y-2.5 rounded-xl border bg-card/70 p-3.5">
+                        <div className="space-y-2.5 rounded-lg border bg-card p-3.5">
                           <div className="space-y-1">
                             <label className="text-[11px] font-medium text-muted-foreground">
                               App Name
@@ -839,8 +868,8 @@ export function ClientGuidesWorkspace() {
                       <Separator />
 
                       <div className="space-y-2">
-                        <p className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                          Quick Deliver
+                        <p className="text-xs font-medium text-muted-foreground">
+                          Deliver
                         </p>
                         <div className="flex flex-col gap-2">
                           <Button

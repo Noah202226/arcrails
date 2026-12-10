@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import {
   BookOpenIcon,
   CheckIcon,
+  Code2Icon,
   CopyIcon,
   DatabaseIcon,
   DownloadIcon,
@@ -17,9 +18,11 @@ import {
   PinIcon,
   PlusIcon,
   SearchIcon,
+  ShieldCheckIcon,
   SparklesIcon,
   Trash2Icon,
   UploadIcon,
+  WrenchIcon,
 } from "lucide-react"
 import { toast } from "sonner"
 
@@ -51,6 +54,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useSearchShortcut } from "@/hooks/use-search-shortcut"
 import { CLIENT_GUIDE_TAG } from "@/lib/client-guides"
 import {
   CATEGORY_META,
@@ -164,6 +168,8 @@ export function LibraryWorkspace() {
     null
   )
   const fileInputRef = React.useRef<HTMLInputElement>(null)
+  const searchInputRef = React.useRef<HTMLInputElement>(null)
+  useSearchShortcut(searchInputRef)
 
   const selectedEntry = React.useMemo(
     () => entries.find((item) => item._id === selectedEntryId) ?? null,
@@ -358,6 +364,34 @@ export function LibraryWorkspace() {
               ? "New Instruction"
               : "New Entry"
 
+  const vaultStats = React.useMemo(() => {
+    let instructions = 0
+    let rules = 0
+    let setupsAndSnippets = 0
+    let pinned = 0
+    for (const entry of libraryEntries) {
+      if (entry.pinned) pinned++
+      if (entry.category === "instruction") instructions++
+      else if (entry.category === "rule") rules++
+      else setupsAndSnippets++
+    }
+    return { instructions, rules, setupsAndSnippets, pinned }
+  }, [libraryEntries])
+
+  const isAllLibraryHome =
+    !activeCategory && !activeSubtype && !pinnedOnly && !query.trim()
+
+  const pinnedEntries = React.useMemo(
+    () => filteredEntries.filter((entry) => entry.pinned),
+    [filteredEntries]
+  )
+  const unpinnedEntries = React.useMemo(
+    () => filteredEntries.filter((entry) => !entry.pinned),
+    [filteredEntries]
+  )
+  const showGroupedSections =
+    isAllLibraryHome && pinnedEntries.length > 0 && unpinnedEntries.length > 0
+
   const handleOpenSectionCreate = () => {
     openCreateDialog({
       category: activeCategory ?? "instruction",
@@ -370,7 +404,8 @@ export function LibraryWorkspace() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+      {/* Page Header Band */}
+      <div className="flex flex-col gap-4 border-b pb-5 lg:flex-row lg:items-start lg:justify-between">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-semibold tracking-tight">
@@ -381,7 +416,9 @@ export function LibraryWorkspace() {
               {filteredEntries.length === 1 ? "item" : "items"}
             </Badge>
           </div>
-          <p className="text-sm text-muted-foreground">{headingDescription}</p>
+          <p className="max-w-2xl text-sm text-muted-foreground">
+            {headingDescription}
+          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -416,8 +453,68 @@ export function LibraryWorkspace() {
         </div>
       </div>
 
+      {/* Compact Vault Overview Strip (All Library Home Only) */}
+      {isAllLibraryHome && !isLoading && libraryEntries.length > 0 && (
+        <div className="grid grid-cols-2 gap-3 @2xl:grid-cols-4">
+          <Link
+            href="/?category=instruction"
+            className="group flex items-center justify-between rounded-lg border bg-card px-4 py-3 transition-colors hover:border-primary/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            <div className="space-y-0.5">
+              <p className="text-xs text-muted-foreground">Instructions</p>
+              <p className="font-heading text-xl font-semibold tabular-nums text-foreground">
+                {vaultStats.instructions}
+              </p>
+            </div>
+            <SparklesIcon className="size-4 text-muted-foreground transition-colors group-hover:text-primary" />
+          </Link>
+
+          <Link
+            href="/?category=rule"
+            className="group flex items-center justify-between rounded-lg border bg-card px-4 py-3 transition-colors hover:border-primary/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            <div className="space-y-0.5">
+              <p className="text-xs text-muted-foreground">Rules</p>
+              <p className="font-heading text-xl font-semibold tabular-nums text-foreground">
+                {vaultStats.rules}
+              </p>
+            </div>
+            <ShieldCheckIcon className="size-4 text-muted-foreground transition-colors group-hover:text-primary" />
+          </Link>
+
+          <Link
+            href="/?category=setup"
+            className="group flex items-center justify-between rounded-lg border bg-card px-4 py-3 transition-colors hover:border-primary/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            <div className="space-y-0.5">
+              <p className="text-xs text-muted-foreground">Setups &amp; snippets</p>
+              <p className="font-heading text-xl font-semibold tabular-nums text-foreground">
+                {vaultStats.setupsAndSnippets}
+              </p>
+            </div>
+            <div className="flex items-center gap-1 text-muted-foreground transition-colors group-hover:text-primary">
+              <WrenchIcon className="size-4" />
+              <Code2Icon className="size-4" />
+            </div>
+          </Link>
+
+          <Link
+            href="/?pinned=1"
+            className="group flex items-center justify-between rounded-lg border border-l-2 border-l-primary bg-card px-4 py-3 transition-colors hover:border-primary/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            <div className="space-y-0.5">
+              <p className="text-xs text-muted-foreground">Pinned</p>
+              <p className="font-heading text-xl font-semibold tabular-nums text-foreground">
+                {vaultStats.pinned}
+              </p>
+            </div>
+            <PinIcon className="size-4 text-primary" />
+          </Link>
+        </div>
+      )}
+
       {mode === "local" && (
-        <div className="flex flex-col justify-between gap-3 rounded-2xl border bg-muted/35 px-4 py-3 sm:flex-row sm:items-center">
+        <div className="flex flex-col justify-between gap-3 rounded-lg border bg-muted/40 px-4 py-3 sm:flex-row sm:items-center">
           <div className="flex items-start gap-3">
             <DatabaseIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
             <div className="text-xs leading-relaxed text-muted-foreground">
@@ -445,18 +542,32 @@ export function LibraryWorkspace() {
         </div>
       )}
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative w-full sm:max-w-sm">
+      {/* Unified Command Bar */}
+      <div className="flex flex-col gap-3 rounded-lg border bg-card p-2.5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="relative w-full lg:max-w-sm">
           <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
+            ref={searchInputRef}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                setQuery("")
+                e.currentTarget.blur()
+              }
+            }}
             placeholder="Search prompts, rules, tags, filenames..."
-            className="pl-9"
+            className="bg-background pr-10 pl-9"
           />
+          <kbd
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 right-2.5 hidden -translate-y-1/2 rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground sm:inline-block"
+          >
+            /
+          </kbd>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 lg:justify-end">
           <div className="flex flex-wrap items-center gap-1.5">
             {activeCategory === "instruction" ? (
               <>
@@ -511,7 +622,7 @@ export function LibraryWorkspace() {
           />
 
           <div
-            className="inline-flex items-center rounded-full border border-border bg-muted/40 p-0.5"
+            className="inline-flex items-center rounded-md border border-border bg-muted/50 p-0.5"
             role="group"
             aria-label="Library view mode"
           >
@@ -538,7 +649,7 @@ export function LibraryWorkspace() {
       </div>
 
       {isLoading ? (
-        <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+        <div className="grid gap-4 @2xl:grid-cols-2 @5xl:grid-cols-3">
           {Array.from({ length: 6 }).map((_, index) => (
             <Card key={index} size="sm">
               <CardHeader>
@@ -584,14 +695,13 @@ export function LibraryWorkspace() {
           </CardContent>
         </Card>
       ) : (
-        <div
-          className={
+        (() => {
+          const gridClass =
             viewMode === "grid"
-              ? "grid gap-4 md:grid-cols-2 2xl:grid-cols-3"
+              ? "grid gap-4 @2xl:grid-cols-2 @5xl:grid-cols-3"
               : "flex flex-col gap-4"
-          }
-        >
-          {filteredEntries.map((entry) => {
+
+          const renderEntryCard = (entry: HarnessEntry) => {
             const isCopied = copiedId === entry._id
             const excerpt = getReadableExcerpt(entry.content, entry.format)
             const lines = countLines(entry.content)
@@ -606,7 +716,9 @@ export function LibraryWorkspace() {
               <Card
                 key={entry._id}
                 size="sm"
-                className="flex flex-col justify-between transition-shadow hover:shadow-sm"
+                className={`flex flex-col justify-between rounded-lg transition-colors hover:border-primary/40 ${
+                  entry.pinned ? "border-l-2 border-l-primary" : ""
+                }`}
               >
                 <CardHeader>
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -675,7 +787,7 @@ export function LibraryWorkspace() {
                   <button
                     type="button"
                     onClick={() => setSelectedEntryId(entry._id)}
-                    className="group relative block w-full overflow-hidden rounded-xl border border-border/80 bg-muted/35 p-3.5 text-left transition-colors hover:border-primary/40 hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    className="group relative block w-full overflow-hidden rounded-md border border-border/80 bg-muted/50 p-3.5 text-left transition-colors hover:border-primary/40 hover:bg-muted/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                   >
                     <pre
                       className={
@@ -688,7 +800,7 @@ export function LibraryWorkspace() {
                     </pre>
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-end bg-gradient-to-t from-card/95 via-card/70 to-transparent px-3 pt-6 pb-2">
                       <span className="text-[11px] font-medium text-primary opacity-80 transition-opacity group-hover:opacity-100">
-                        Click to read full instructions →
+                        Open instructions
                       </span>
                     </div>
                   </button>
@@ -775,8 +887,45 @@ export function LibraryWorkspace() {
                 </CardFooter>
               </Card>
             )
-          })}
-        </div>
+          }
+
+          if (showGroupedSections) {
+            return (
+              <div className="space-y-8">
+                <section className="space-y-3">
+                  <div className="flex items-center gap-2">
+                    <PinIcon className="size-3.5 text-primary" />
+                    <h2 className="font-heading text-sm font-semibold text-foreground">
+                      Pinned
+                    </h2>
+                    <Badge variant="secondary" className="text-[11px]">
+                      {pinnedEntries.length}
+                    </Badge>
+                  </div>
+                  <div className={gridClass}>
+                    {pinnedEntries.map(renderEntryCard)}
+                  </div>
+                </section>
+
+                <section className="space-y-3">
+                  <div className="flex items-center gap-2">
+                    <h2 className="font-heading text-sm font-semibold text-foreground">
+                      All entries
+                    </h2>
+                    <Badge variant="outline" className="text-[11px]">
+                      {unpinnedEntries.length}
+                    </Badge>
+                  </div>
+                  <div className={gridClass}>
+                    {unpinnedEntries.map(renderEntryCard)}
+                  </div>
+                </section>
+              </div>
+            )
+          }
+
+          return <div className={gridClass}>{filteredEntries.map(renderEntryCard)}</div>
+        })()
       )}
 
       <Sheet
@@ -821,7 +970,10 @@ export function LibraryWorkspace() {
                         </Badge>
                       )}
                       <Badge variant="outline" className="text-[11px]">
-                        {lines} lines · {words} words
+                        {lines} lines
+                      </Badge>
+                      <Badge variant="outline" className="text-[11px]">
+                        {words} words
                       </Badge>
                     </div>
                     <SheetTitle className="pt-1 text-xl">
@@ -835,12 +987,12 @@ export function LibraryWorkspace() {
                   {/* Clean 2-Column Reader Body */}
                   <div className="grid min-h-0 flex-1 grid-cols-1 divide-y overflow-hidden lg:grid-cols-[255px_1fr] lg:divide-x lg:divide-y-0">
                     {/* Left Metadata & Outline Pane */}
-                    <div className="min-h-0 space-y-5 overflow-y-auto bg-muted/15 px-5 py-5">
+                    <div className="min-h-0 space-y-5 overflow-y-auto bg-muted/20 px-5 py-5">
                       <div className="space-y-2.5">
-                        <p className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                        <p className="text-xs font-medium text-muted-foreground">
                           Details
                         </p>
-                        <dl className="space-y-2 rounded-xl border bg-card/70 p-3.5 text-xs">
+                        <dl className="space-y-2 rounded-lg border bg-card p-3.5 text-xs">
                           <div className="flex items-center justify-between gap-2">
                             <dt className="text-muted-foreground">Section</dt>
                             <dd className="font-medium text-foreground">
@@ -856,7 +1008,7 @@ export function LibraryWorkspace() {
                           </div>
                           <div className="flex items-center justify-between gap-2">
                             <dt className="text-muted-foreground">Format</dt>
-                            <dd className="font-mono text-[11px] font-medium text-foreground uppercase">
+                            <dd className="font-mono text-[11px] font-medium text-foreground">
                               {selectedEntry.format}
                             </dd>
                           </div>
@@ -869,9 +1021,9 @@ export function LibraryWorkspace() {
                             </div>
                           )}
                           <div className="flex items-center justify-between gap-2">
-                            <dt className="text-muted-foreground">Size</dt>
+                            <dt className="text-muted-foreground">Length</dt>
                             <dd className="font-medium text-foreground">
-                              {lines}L · {words}W · {chars}c
+                              {lines} lines, {words} words ({chars} chars)
                             </dd>
                           </div>
                           {updatedLabel && (
@@ -906,8 +1058,8 @@ export function LibraryWorkspace() {
                         <>
                           <Separator />
                           <div className="space-y-2">
-                            <p className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                              Target AI Tools
+                            <p className="text-xs font-medium text-muted-foreground">
+                              Target tools
                             </p>
                             <div className="flex flex-wrap gap-1.5">
                               {selectedEntry.targetTools.map((tool) => (
@@ -928,7 +1080,7 @@ export function LibraryWorkspace() {
                         <>
                           <Separator />
                           <div className="space-y-2">
-                            <p className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                            <p className="text-xs font-medium text-muted-foreground">
                               Tags
                             </p>
                             <div className="flex flex-wrap gap-1.5">
@@ -950,7 +1102,7 @@ export function LibraryWorkspace() {
                         <>
                           <Separator />
                           <div className="space-y-2">
-                            <p className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                            <p className="text-xs font-medium text-muted-foreground">
                               Outline
                             </p>
                             <ul className="space-y-1.5 text-xs">

@@ -60,6 +60,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
+import { useSearchShortcut } from "@/hooks/use-search-shortcut"
 import {
   BUILTIN_STACK_TEMPLATES,
   PROMPT_STYLE_META,
@@ -311,7 +312,10 @@ function TemplateDetailsModal({
               {PROMPT_STYLE_META[promptStyle].fileName}
             </Badge>
             <Badge variant="outline" className="text-[11px]">
-              {lineCount} lines · {wordCount} words
+              {lineCount} lines
+            </Badge>
+            <Badge variant="outline" className="text-[11px]">
+              {wordCount} words
             </Badge>
             {editedContent !== null && (
               <Badge variant="default" className="text-[11px]">
@@ -332,7 +336,7 @@ function TemplateDetailsModal({
           {/* Column 1 (Left): Quick Setup, Goal, Constraints & Target AI Tools */}
           <div className="min-h-0 space-y-5 overflow-y-auto bg-muted/15 px-5 py-5">
             <div className="space-y-3">
-              <p className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+              <p className="text-xs font-medium text-muted-foreground">
                 Project Configuration
               </p>
               <div className="grid gap-1.5">
@@ -433,7 +437,7 @@ function TemplateDetailsModal({
               <>
                 <Separator />
                 <div className="space-y-1.5">
-                  <p className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                  <p className="text-xs font-medium text-muted-foreground">
                     Default Goal
                   </p>
                   <p className="text-xs leading-relaxed text-foreground/85">
@@ -447,7 +451,7 @@ function TemplateDetailsModal({
               <>
                 <Separator />
                 <div className="space-y-1.5">
-                  <p className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                  <p className="text-xs font-medium text-muted-foreground">
                     Constraints &amp; Guardrails
                   </p>
                   <p className="text-xs leading-relaxed text-foreground/85">
@@ -461,7 +465,7 @@ function TemplateDetailsModal({
               <>
                 <Separator />
                 <div className="space-y-2">
-                  <p className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                  <p className="text-xs font-medium text-muted-foreground">
                     Target AI Tools
                   </p>
                   <div className="flex flex-wrap gap-1.5">
@@ -481,7 +485,7 @@ function TemplateDetailsModal({
 
             <div className="space-y-3 xl:hidden">
               <Separator />
-              <p className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+              <p className="text-xs font-medium text-muted-foreground">
                 Tech Stack
               </p>
               {groupedLayers.map((group) => (
@@ -594,7 +598,7 @@ function TemplateDetailsModal({
             {setupCommandsText && (
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                  <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                     <TerminalIcon className="size-3.5" />
                     Quick Setup Commands
                   </p>
@@ -619,7 +623,7 @@ function TemplateDetailsModal({
             )}
 
             <div className="space-y-3">
-              <p className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+              <p className="text-xs font-medium text-muted-foreground">
                 Tech Stack Details
               </p>
 
@@ -752,6 +756,8 @@ export function StackBuilder() {
   const [query, setQuery] = React.useState("")
   const [copiedId, setCopiedId] = React.useState<string | null>(null)
   const [seeding, setSeeding] = React.useState(false)
+  const searchInputRef = React.useRef<HTMLInputElement>(null)
+  useSearchShortcut(searchInputRef)
 
   // Details modal state
   const [selectedId, setSelectedId] = React.useState<string | null>(null)
@@ -973,7 +979,7 @@ export function StackBuilder() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div className="flex flex-col gap-4 border-b pb-5 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-semibold tracking-tight">
@@ -984,7 +990,7 @@ export function StackBuilder() {
               {filteredTemplates.length === 1 ? "template" : "templates"}
             </Badge>
           </div>
-          <p className="text-sm text-muted-foreground">
+          <p className="max-w-2xl text-sm text-muted-foreground">
             Click any stack template to view, edit commands or instructions, and
             copy its setup prompt—or create, edit, and permanently delete
             templates in Convex.
@@ -997,15 +1003,29 @@ export function StackBuilder() {
         </Button>
       </div>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      {/* Unified Command Bar */}
+      <div className="flex flex-col gap-3 rounded-lg border bg-card p-2.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative w-full sm:max-w-sm">
           <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
+            ref={searchInputRef}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                setQuery("")
+                e.currentTarget.blur()
+              }
+            }}
             placeholder="Search templates or technologies..."
-            className="pl-9"
+            className="bg-background pr-10 pl-9"
           />
+          <kbd
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 right-2.5 hidden -translate-y-1/2 rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground sm:inline-block"
+          >
+            /
+          </kbd>
         </div>
 
         <Tabs
@@ -1022,7 +1042,7 @@ export function StackBuilder() {
       </div>
 
       {isLoading ? (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-4 @2xl:grid-cols-2 @5xl:grid-cols-3">
           {Array.from({ length: 6 }).map((_, index) => (
             <Card key={index} size="sm">
               <CardHeader>
@@ -1070,7 +1090,7 @@ export function StackBuilder() {
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-4 @2xl:grid-cols-2 @5xl:grid-cols-3">
           {filteredTemplates.map((item) => {
             const techLabels = [
               ...item.config.selectedIds.map(getOptionLabel),
@@ -1082,7 +1102,9 @@ export function StackBuilder() {
               <Card
                 key={item.entry._id}
                 size="sm"
-                className="flex flex-col justify-between transition-colors hover:border-primary/40"
+                className={`flex flex-col justify-between rounded-lg transition-colors hover:border-primary/40 ${
+                  item.entry.pinned ? "border-l-2 border-l-primary" : ""
+                }`}
               >
                 <CardHeader>
                   <div className="flex flex-wrap items-center gap-1.5">

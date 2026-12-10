@@ -82,19 +82,27 @@ export function SiteHeader() {
 
             {isConvexSettings ? (
               <BreadcrumbItem>
-                <BreadcrumbPage>Convex Server</BreadcrumbPage>
+                <BreadcrumbPage className="font-heading font-medium">
+                  Convex Server
+                </BreadcrumbPage>
               </BreadcrumbItem>
             ) : isStackBuilder ? (
               <BreadcrumbItem>
-                <BreadcrumbPage>Stack Templates</BreadcrumbPage>
+                <BreadcrumbPage className="font-heading font-medium">
+                  Stack Templates
+                </BreadcrumbPage>
               </BreadcrumbItem>
             ) : isClientGuides ? (
               <BreadcrumbItem>
-                <BreadcrumbPage>Client Guides</BreadcrumbPage>
+                <BreadcrumbPage className="font-heading font-medium">
+                  Client Guides
+                </BreadcrumbPage>
               </BreadcrumbItem>
             ) : pinnedOnly ? (
               <BreadcrumbItem>
-                <BreadcrumbPage>Pinned</BreadcrumbPage>
+                <BreadcrumbPage className="font-heading font-medium">
+                  Pinned
+                </BreadcrumbPage>
               </BreadcrumbItem>
             ) : category && CATEGORY_META[category] ? (
               <>
@@ -115,14 +123,18 @@ export function SiteHeader() {
                   <>
                     <BreadcrumbSeparator />
                     <BreadcrumbItem>
-                      <BreadcrumbPage>{SUBTYPE_LABELS[subtype]}</BreadcrumbPage>
+                      <BreadcrumbPage className="font-heading font-medium">
+                        {SUBTYPE_LABELS[subtype]}
+                      </BreadcrumbPage>
                     </BreadcrumbItem>
                   </>
                 )}
               </>
             ) : (
               <BreadcrumbItem>
-                <BreadcrumbPage>All Library</BreadcrumbPage>
+                <BreadcrumbPage className="font-heading font-medium">
+                  All Library
+                </BreadcrumbPage>
               </BreadcrumbItem>
             )}
           </BreadcrumbList>

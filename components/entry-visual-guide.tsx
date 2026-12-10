@@ -294,12 +294,12 @@ export function EntryVisualGuide({
         {hasBeforeAfter ? (
           <div className="grid gap-4 xl:grid-cols-2">
             {/* Before Setup Card */}
-            <div className="flex flex-col overflow-hidden rounded-2xl border border-amber-500/25 bg-card/70">
+            <div className="flex flex-col overflow-hidden rounded-lg border border-amber-500/25 bg-card">
               <div className="flex items-center justify-between gap-2 border-b border-amber-500/20 bg-amber-500/8 px-4 py-2.5">
                 <div className="flex items-center gap-2">
                   <AlertCircleIcon className="size-4 text-amber-600 dark:text-amber-400" />
-                  <span className="text-xs font-semibold tracking-wide text-amber-800 uppercase dark:text-amber-300">
-                    Before Setup
+                  <span className="font-heading text-xs font-semibold text-amber-800 dark:text-amber-300">
+                    Before setup
                   </span>
                 </div>
                 <Badge
@@ -314,19 +314,19 @@ export function EntryVisualGuide({
                   renderMarkdown(beforeSetup!)
                 ) : (
                   <p className="text-xs text-muted-foreground italic">
-                    No &ldquo;Before Setup&rdquo; notes added yet.
+                    No &ldquo;Before setup&rdquo; notes added yet.
                   </p>
                 )}
               </div>
             </div>
 
             {/* After Setup Card */}
-            <div className="flex flex-col overflow-hidden rounded-2xl border border-emerald-500/25 bg-card/70">
+            <div className="flex flex-col overflow-hidden rounded-lg border border-emerald-500/25 bg-card">
               <div className="flex items-center justify-between gap-2 border-b border-emerald-500/20 bg-emerald-500/8 px-4 py-2.5">
                 <div className="flex items-center gap-2">
                   <CheckCircle2Icon className="size-4 text-emerald-600 dark:text-emerald-400" />
-                  <span className="text-xs font-semibold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">
-                    After Setup
+                  <span className="font-heading text-xs font-semibold text-emerald-800 dark:text-emerald-300">
+                    After setup
                   </span>
                 </div>
                 <Badge
@@ -341,7 +341,7 @@ export function EntryVisualGuide({
                   renderMarkdown(afterSetup!)
                 ) : (
                   <p className="text-xs text-muted-foreground italic">
-                    No &ldquo;After Setup&rdquo; notes added yet.
+                    No &ldquo;After setup&rdquo; notes added yet.
                   </p>
                 )}
               </div>
@@ -386,7 +386,7 @@ export function EntryVisualGuide({
             </div>
           </div>
 
-          <div className="rounded-2xl border border-border bg-muted/20 p-5">
+          <div className="rounded-lg border border-border bg-muted/25 p-5">
             <div className="mx-auto flex max-w-2xl flex-col items-stretch">
               {displaySteps.map((step, index) => {
                 const phase: FlowchartPhase = step.phase ?? "action"
@@ -396,10 +396,10 @@ export function EntryVisualGuide({
 
                 return (
                   <React.Fragment key={`${step.title}-${index}`}>
-                    <div className="relative flex items-start gap-3.5 rounded-xl border border-border bg-card p-3.5 shadow-xs transition-colors hover:border-primary/40">
+                    <div className="relative flex items-start gap-3.5 rounded-lg border border-border bg-card p-3.5 transition-colors hover:border-primary/40">
                       {/* Step Number & Icon Node */}
                       <div
-                        className={`flex size-9 shrink-0 items-center justify-center rounded-xl border font-mono text-xs font-semibold ${meta.ringClass}`}
+                        className={`flex size-9 shrink-0 items-center justify-center rounded-md border text-xs font-semibold ${meta.ringClass}`}
                       >
                         <PhaseIcon className="size-4" />
                       </div>
@@ -408,10 +408,10 @@ export function EntryVisualGuide({
                       <div className="min-w-0 flex-1 space-y-1">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-2">
-                            <span className="font-mono text-[11px] font-semibold text-muted-foreground">
-                              {String(index + 1).padStart(2, "0")}
+                            <span className="text-xs font-medium text-muted-foreground tabular-nums">
+                              {index + 1}.
                             </span>
-                            <h4 className="text-sm font-semibold text-foreground">
+                            <h4 className="font-heading text-sm font-semibold text-foreground">
                               {step.title}
                             </h4>
                           </div>

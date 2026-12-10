@@ -14,7 +14,7 @@ Exact versions come from `package.json`. Update this file whenever a dependency'
 | Styling | Tailwind CSS (`@tailwindcss/postcss`) | `^4` | + `tw-animate-css`, `class-variance-authority`, `cn` |
 | Components | shadcn/ui (`base-maia`) on `@base-ui/react` | shadcn `^4.23.1`, Base UI `^1.9.0` | Base UI, **not Radix** |
 | Icons | `lucide-react` | `^1.85.0` | |
-| Fonts | Inter + Geist Mono (variable, latin) via `next/font/local` | Fontsource `5.3.0` files | Self-hosted in `app/fonts/` - no network needed at build time |
+| Fonts | Space Grotesk (headings), IBM Plex Sans (body/UI), Geist Mono (code) via `next/font/local` | Fontsource variable `.woff2` files | Self-hosted in `app/fonts/` - no network needed at build time |
 | Theming | `next-themes` | `^0.4.6` | Light / Dark / System (`D` hotkey) |
 | Toasts | `sonner` | `^2.0.8` | |
 | Markdown | `react-markdown` + `remark-gfm` | `^10.1.0` / `^4.0.1` | Readable entry viewer |

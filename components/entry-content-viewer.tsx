@@ -154,22 +154,22 @@ export function FormattedMarkdown({ content }: { content: string }) {
         </div>
       )}
 
-      <div className="max-w-none break-words">
+      <div className="max-w-[76ch] break-words">
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}
           components={{
             h1: ({ children }) => (
-              <h1 className="mt-5 mb-2.5 border-b border-border pb-1.5 text-lg font-semibold tracking-tight text-foreground first:mt-0">
+              <h1 className="mt-5 mb-2.5 border-b border-border pb-1.5 font-heading text-lg font-semibold tracking-tight text-foreground first:mt-0">
                 {children}
               </h1>
             ),
             h2: ({ children }) => (
-              <h2 className="mt-5 mb-2 text-base font-semibold tracking-tight text-foreground first:mt-0">
+              <h2 className="mt-5 mb-2 font-heading text-base font-semibold tracking-tight text-foreground first:mt-0">
                 {children}
               </h2>
             ),
             h3: ({ children }) => (
-              <h3 className="mt-4 mb-1.5 text-sm font-semibold text-foreground first:mt-0">
+              <h3 className="mt-4 mb-1.5 font-heading text-sm font-semibold text-foreground first:mt-0">
                 {children}
               </h3>
             ),
@@ -318,9 +318,10 @@ export function EntryContentViewer({
             Raw Source
           </TabsTrigger>
         </TabsList>
-        <span className="text-xs text-muted-foreground">
-          {isMarkdown ? "Markdown" : format.toUpperCase()} · {lineCount} lines
-        </span>
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <span>{isMarkdown ? "Markdown" : format.toUpperCase()}</span>
+          <span>{lineCount} lines</span>
+        </div>
       </div>
 
       <TabsContent value="visual" className="pt-1">
@@ -338,14 +339,14 @@ export function EntryContentViewer({
       {isMarkdown && (
         <TabsContent
           value="readable"
-          className="rounded-2xl border border-border bg-card/60 p-5"
+          className="rounded-lg border border-border bg-card p-6"
         >
           <FormattedMarkdown content={content} />
         </TabsContent>
       )}
 
       <TabsContent value="raw">
-        <pre className="overflow-x-auto rounded-2xl border border-border bg-muted/40 p-4 font-mono text-[13px] leading-6 whitespace-pre-wrap text-foreground/90">
+        <pre className="overflow-x-auto rounded-lg border border-border bg-muted/50 p-4 font-mono text-[13px] leading-6 whitespace-pre-wrap text-foreground/90">
           {content}
         </pre>
       </TabsContent>

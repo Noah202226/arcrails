@@ -70,4 +70,7 @@ Follow these UX guardrails across all pages and future features:
    - Make long prompts, instructions, and CLI commands directly editable inline (**Readable / Edit / Raw** tabs) with a 1-click reset to auto-generated.
 4. **Readable Content Previews:**
    - Strip noisy boilerplate (such as YAML frontmatter `---`) from card preview excerpts, use legible contrast (`text-foreground/85`), render formatted Markdown in detail views alongside Raw source, and offer clean Grid/List switching where appropriate.
-   - Keep directory routes (like `/stacks`) focused on a clean scannable list/grid and move dense forms or detail workbenches into dedicated modals.
+   - Keep directory routes (like `/stacks` and `/guides`) focused on a clean scannable list/grid and move dense forms or detail workbenches into dedicated modals.
+5. **Swiss Grid & `@container` Layout Shell:**
+   - Main content lives inside a full-width `@container` wrapper (`w-full px-4 py-5 sm:px-6 lg:px-7` in `app/layout.tsx`) so workspaces maximize screen real estate and card grids (`@2xl:grid-cols-2 @5xl:grid-cols-3`) reflow smoothly when toggling the sidebar (`Ctrl+B`).
+   - Use the **Unified Command Bar** (`rounded-lg border bg-card p-2.5`) with the `/` search shortcut (`hooks/use-search-shortcut.ts`) across directory workspaces.
