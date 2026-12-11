@@ -25,6 +25,7 @@ import {
 import { toast } from "sonner"
 
 import { ClientGuideDialog } from "@/components/client-guide-dialog"
+import { ConfirmDeleteDialog } from "@/components/confirm-delete-dialog"
 import { useEntries } from "@/components/entries-provider"
 import {
   EntryContentViewer,
@@ -178,6 +179,10 @@ export function ClientGuidesWorkspace() {
   const [selectedGuideId, setSelectedGuideId] = React.useState<string | null>(
     null
   )
+  const [pendingDelete, setPendingDelete] = React.useState<HarnessEntry | null>(
+    null
+  )
+  const [deleting, setDeleting] = React.useState(false)
   const [seeding, setSeeding] = React.useState(false)
   const searchInputRef = React.useRef<HTMLInputElement>(null)
   useSearchShortcut(searchInputRef)
@@ -251,6 +256,21 @@ export function ClientGuidesWorkspace() {
         return b.updatedAt - a.updatedAt
       })
   }, [clientGuides, topicFilter, query])
+
+  const handleConfirmDelete = async () => {
+    if (!pendingDelete) return
+    try {
+      setDeleting(true)
+      const targetId = pendingDelete._id
+      await deleteEntry(targetId)
+      if (selectedGuideId === targetId) {
+        setSelectedGuideId(null)
+      }
+      setPendingDelete(null)
+    } finally {
+      setDeleting(false)
+    }
+  }
 
   const handleSeedStarters = async () => {
     try {
@@ -722,14 +742,24 @@ export function ClientGuidesWorkspace() {
                     </Button>
                   </div>
 
-                  <Button
-                    size="icon-xs"
-                    variant="ghost"
-                    aria-label="Edit client guide"
-                    onClick={() => openEditGuide(guide)}
-                  >
-                    <PencilIcon />
-                  </Button>
+                  <div className="flex items-center gap-1">
+                    <Button
+                      size="icon-xs"
+                      variant="ghost"
+                      aria-label="Edit client guide"
+                      onClick={() => openEditGuide(guide)}
+                    >
+                      <PencilIcon />
+                    </Button>
+                    <Button
+                      size="icon-xs"
+                      variant="ghost"
+                      aria-label="Delete client guide"
+                      onClick={() => setPendingDelete(guide)}
+                    >
+                      <Trash2Icon className="text-muted-foreground hover:text-destructive" />
+                    </Button>
+                  </div>
                 </CardFooter>
               </Card>
             )
@@ -966,10 +996,7 @@ export function ClientGuidesWorkspace() {
                     <Button
                       size="sm"
                       variant="destructive"
-                      onClick={() => {
-                        void deleteEntry(selectedGuide._id)
-                        setSelectedGuideId(null)
-                      }}
+                      onClick={() => setPendingDelete(selectedGuide)}
                     >
                       <Trash2Icon data-icon="inline-start" />
                       Delete
@@ -980,6 +1007,21 @@ export function ClientGuidesWorkspace() {
             })()}
         </SheetContent>
       </Sheet>
+
+      <ConfirmDeleteDialog
+        open={pendingDelete !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingDelete(null)
+        }}
+        itemType="Client Guide"
+        itemTitle={
+          pendingDelete
+            ? applyClientPlaceholders(pendingDelete.title, fillValues)
+            : ""
+        }
+        deleting={deleting}
+        onConfirm={handleConfirmDelete}
+      />
 
       <ClientGuideDialog
         key={dialogSession}

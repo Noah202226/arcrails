@@ -26,6 +26,7 @@ import {
 } from "lucide-react"
 import { toast } from "sonner"
 
+import { ConfirmDeleteDialog } from "@/components/confirm-delete-dialog"
 import { useConvexConnection } from "@/components/convex-client-provider"
 import { useEntries } from "@/components/entries-provider"
 import {
@@ -167,6 +168,10 @@ export function LibraryWorkspace() {
   const [selectedEntryId, setSelectedEntryId] = React.useState<string | null>(
     null
   )
+  const [pendingDelete, setPendingDelete] = React.useState<HarnessEntry | null>(
+    null
+  )
+  const [deleting, setDeleting] = React.useState(false)
   const fileInputRef = React.useRef<HTMLInputElement>(null)
   const searchInputRef = React.useRef<HTMLInputElement>(null)
   useSearchShortcut(searchInputRef)
@@ -391,6 +396,21 @@ export function LibraryWorkspace() {
   )
   const showGroupedSections =
     isAllLibraryHome && pinnedEntries.length > 0 && unpinnedEntries.length > 0
+
+  const handleConfirmDelete = async () => {
+    if (!pendingDelete) return
+    try {
+      setDeleting(true)
+      const targetId = pendingDelete._id
+      await deleteEntry(targetId)
+      if (selectedEntryId === targetId) {
+        setSelectedEntryId(null)
+      }
+      setPendingDelete(null)
+    } finally {
+      setDeleting(false)
+    }
+  }
 
   const handleOpenSectionCreate = () => {
     openCreateDialog({
@@ -883,6 +903,14 @@ export function LibraryWorkspace() {
                     >
                       <DownloadIcon />
                     </Button>
+                    <Button
+                      size="icon-xs"
+                      variant="ghost"
+                      aria-label="Delete entry"
+                      onClick={() => setPendingDelete(entry)}
+                    >
+                      <Trash2Icon className="text-muted-foreground hover:text-destructive" />
+                    </Button>
                   </div>
                 </CardFooter>
               </Card>
@@ -1184,10 +1212,7 @@ export function LibraryWorkspace() {
                     <Button
                       size="sm"
                       variant="destructive"
-                      onClick={() => {
-                        void deleteEntry(selectedEntry._id)
-                        setSelectedEntryId(null)
-                      }}
+                      onClick={() => setPendingDelete(selectedEntry)}
                     >
                       <Trash2Icon data-icon="inline-start" />
                       Delete
@@ -1198,6 +1223,22 @@ export function LibraryWorkspace() {
             })()}
         </SheetContent>
       </Sheet>
+
+      <ConfirmDeleteDialog
+        open={pendingDelete !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingDelete(null)
+        }}
+        itemType={
+          pendingDelete
+            ? (SUBTYPE_LABELS[pendingDelete.subtype] ??
+              CATEGORY_META[pendingDelete.category].shortLabel)
+            : "entry"
+        }
+        itemTitle={pendingDelete?.title ?? ""}
+        deleting={deleting}
+        onConfirm={handleConfirmDelete}
+      />
     </div>
   )
 }
